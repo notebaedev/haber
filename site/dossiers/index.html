@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>haber: dossiers</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<link rel="stylesheet" href="/assets/haber.css">
+<script src="/assets/haber.js" defer></script>
+<script src="/assets/dossiers.js" defer></script>
+</head>
+<body>
+<main>
+<div class="notice err" id="error" hidden></div>
+<div id="list">
+<h1>Dossiers for labs</h1>
+<p class="mut">A dossier packages one proposal for a lab to test: protocol, prediction, what would falsify it, cost, equipment and PPE. Pick one, run it, and report the result, including failures. Nothing here has been tested unless a lab report says so.</p>
+<div class="card"><table id="dossiers"><thead><tr><th>Target</th><th>Hazard</th><th>Access</th><th>Lab status</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="detail" hidden>
+<p><a href="/dossiers/">&larr; All dossiers</a></p>
+<h1 id="title"></h1>
+<div class="notice" id="reqbanner" hidden><b>Required equipment and PPE.</b> Do not attempt this protocol without everything listed below and the training your institution requires.</div>
+<div class="card"><dl class="kv" id="facts"></dl></div>
+<div id="content" hidden><h2>Protocol</h2><div class="card"><pre id="protocol"></pre></div></div>
+<div id="gated" hidden>
+<h2>Request this dossier</h2>
+<p class="mut">This dossier is hazard class H3. It is released only to labs after manual review. Your email is stored only as a salted hash.</p>
+<form class="card" id="reqform">
+<label for="email">Institutional email</label><input id="email" type="email" required maxlength="200">
+<label for="affiliation">Lab and institution</label><input id="affiliation" required minlength="2" maxlength="200">
+<label for="use">Intended use</label><textarea id="use" required minlength="10" maxlength="1000"></textarea>
+<p><button type="submit">Send request</button> <span id="reqmsg" class="mut"></span></p>
+</form>
+</div>
+</div>
+<div class="notice"><b>No guarantees.</b> haber outputs are unverified hypotheses. Labs and users are responsible for safety and legal compliance. Energetic, toxic, controlled, pharmaceutical and biological work is excluded.</div>
+</main>
+</body>
+</html>

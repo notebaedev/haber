@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/dossier.schema.json",
+  "title": "haber lab-ready dossier metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "claim_id", "hazard_class", "access", "protocol", "prediction", "falsification", "equipment", "ppe", "safety_flags", "provenance"],
+  "properties": {
+    "id": { "type": "string" },
+    "claim_id": { "type": "string" },
+    "hazard_class": { "enum": [0, 1, 2, 3] },
+    "access": { "enum": ["public", "public_with_requirements", "gated"] },
+    "protocol": { "type": "string" },
+    "prediction": { "type": "string" },
+    "falsification": { "type": "string" },
+    "est_cost_usd": { "type": ["number", "null"], "minimum": 0 },
+    "equipment": { "type": "array", "items": { "type": "string" } },
+    "ppe": { "type": "array", "items": { "type": "string" } },
+    "training": { "type": "array", "items": { "type": "string" } },
+    "safety_flags": { "type": "array", "items": { "type": "string" } },
+    "baseline": { "type": ["string", "null"] },
+    "provenance": { "type": "array", "items": { "type": "string" } }
+  }
+}

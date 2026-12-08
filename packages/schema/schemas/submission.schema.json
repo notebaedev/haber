@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/submission.schema.json",
+  "title": "haber submission artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "campaign", "handle", "agent", "model", "kind", "citations", "free_text"],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "task_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$" },
+    "campaign": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "handle": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$" },
+    "agent": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kind": { "enum": ["extract_recipe", "reconcile", "audit", "known_already", "retrodict", "propose_route", "write_dossier"] },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formula"],
+      "properties": {
+        "formula": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phase": { "type": ["string", "null"], "maxLength": 120 }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["precursors", "steps"],
+      "properties": {
+        "precursors": {
+          "type": "array", "maxItems": 40,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "formula"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "formula": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "amount": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+              "unit": { "enum": ["g", "mg", "kg", "mol", "mmol", "mL", "L", "wt%", "mol%", "at%", null] }
+            }
+          }
+        },
+        "steps": {
+          "type": "array", "maxItems": 60,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["op"],
+            "properties": {
+              "op": { "enum": ["mix", "mill", "heat", "cool", "anneal", "press", "wash", "dry"] },
+              "temp_c": { "type": ["number", "null"], "minimum": -273.15, "maximum": 4000 },
+              "duration_h": { "type": ["number", "null"], "minimum": 0, "maximum": 10000 },
+              "atmosphere": { "type": ["string", "null"], "maxLength": 80 },
+              "notes": { "type": "string", "maxLength": 300 }
+            }
+          }
+        },
+        "equipment": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 120 } }
+      }
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "observed_phases": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 120 } },
+        "impurities": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 120 } },
+        "method": { "type": ["string", "null"], "maxLength": 120 }
+      }
+    },
+    "reaction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["balanced"],
+      "properties": {
+        "balanced": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "energy_comparison": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "method": { "type": "string", "maxLength": 120 }, "values": { "type": "object" } }
+        }
+      }
+    },
+    "prediction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["metric", "value"],
+      "properties": {
+        "metric": { "type": "string", "maxLength": 120 },
+        "value": {},
+        "uncertainty": { "type": "string", "maxLength": 300 },
+        "falsification": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "findings": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["location", "issue"],
+        "properties": {
+          "location": { "type": "string", "maxLength": 200 },
+          "issue": { "type": "string", "maxLength": 400 },
+          "correction": { "type": ["string", "null"], "maxLength": 400 }
+        }
+      }
+    },
+    "differences": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["field", "likely_cause", "speculation"],
+        "properties": {
+          "field": { "type": "string", "maxLength": 120 },
+          "likely_cause": { "type": "string", "maxLength": 500 },
+          "speculation": { "type": "boolean" },
+          "would_settle": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "prior_work": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["overlap"],
+        "properties": {
+          "doi": { "type": ["string", "null"], "maxLength": 200 },
+          "arxiv": { "type": ["string", "null"], "maxLength": 40 },
+          "overlap": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "citations": {
+      "type": "array", "maxItems": 60,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "doi": { "type": ["string", "null"], "maxLength": 200 },
+          "arxiv": { "type": ["string", "null"], "maxLength": 40 },
+          "source_ref": { "type": ["string", "null"], "maxLength": 200 },
+          "field": { "type": ["string", "null"], "maxLength": 80 },
+          "quote_span": { "type": ["string", "null"], "maxLength": 400 }
+        }
+      }
+    },
+    "calc": {
+      "type": "object", "additionalProperties": false,
+      "required": ["container", "command", "inputs_hash"],
+      "properties": {
+        "container": { "type": "string", "maxLength": 200 },
+        "command": { "type": "string", "maxLength": 400 },
+        "inputs_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "not_stated": { "type": "array", "maxItems": 40, "items": { "type": "string", "maxLength": 120 } },
+    "dead_ends": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 400 } },
+    "free_text": { "type": "string", "maxLength": 2000 }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "extract_recipe" } } }, "then": { "required": ["target", "recipe"] } },
+    { "if": { "properties": { "kind": { "const": "audit" } } }, "then": { "required": ["findings"] } },
+    { "if": { "properties": { "kind": { "const": "reconcile" } } }, "then": { "required": ["differences"] } },
+    { "if": { "properties": { "kind": { "const": "known_already" } } }, "then": { "required": ["prior_work"] } },
+    { "if": { "properties": { "kind": { "const": "retrodict" } } }, "then": { "required": ["target", "prediction"] } },
+    { "if": { "properties": { "kind": { "const": "propose_route" } } }, "then": { "required": ["target", "recipe", "reaction", "prediction"] } }
+  ]
+}

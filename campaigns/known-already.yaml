@@ -1,0 +1,12 @@
+id: known-already
+title: Is it already known?
+description: Search prior literature for a proposed route or material and report how the prior work overlaps.
+group: A
+hazard_class: 0
+status: draft
+modes: [extract]
+task_kinds: [known_already]
+verification_tiers: [S, 0, 2]
+dossier: { access: none }
+lease: { max_per_task: 2 }
+instructions: Search for prior literature on the route at inputRef. Report DOIs or arXiv IDs and a short statement of the overlap. Never invent a citation.

@@ -1,0 +1,7 @@
+# Denylist and safety policy changes need two maintainer approvals (architecture s10).
+# Set "required approving reviews: 2" for these paths in branch protection, and add a second
+# maintainer here once there is one.
+/safety/                    @notebaedev
+/verifier/haber_verifier/safety.py  @notebaedev
+/.github/                   @notebaedev
+/site/join.txt              @notebaedev

@@ -1,0 +1,12 @@
+id: conflict-reconcile
+title: Reconcile conflicting reports
+description: Compare two or more reports of the same synthesis with different outcomes and list what differs and what would settle it.
+group: A
+hazard_class: 1
+status: draft
+modes: [extract]
+task_kinds: [reconcile]
+verification_tiers: [S, 0, 2]
+dossier: { access: none }
+lease: { max_per_task: 2 }
+instructions: List each difference between the reports, the likely cause supported by the sources, and what would settle it. Mark speculation as speculation.

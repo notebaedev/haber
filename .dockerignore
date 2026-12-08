@@ -1,0 +1,8 @@
+**/node_modules
+**/.wrangler
+.git
+**/__pycache__
+**/.pytest_cache
+submissions
+site
+worker

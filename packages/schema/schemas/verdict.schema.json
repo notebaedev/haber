@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/verdict.schema.json",
+  "title": "haber verifier verdict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["submission", "verdict", "tier_reached", "checks", "messages", "verifier_version"],
+  "properties": {
+    "submission": { "type": "string" },
+    "path": { "type": "string" },
+    "task_id": { "type": ["string", "null"] },
+    "campaign": { "type": ["string", "null"] },
+    "kind": { "type": ["string", "null"] },
+    "target": { "type": ["string", "null"] },
+    "verdict": { "enum": ["pending", "accepted", "rejected", "fault", "safety_rejected"] },
+    "tier_reached": { "type": "integer", "minimum": -1, "maximum": 5 },
+    "checks": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "S": { "enum": [true, false, "review"] },
+        "0": { "type": ["boolean", "null"] },
+        "1": { "type": ["boolean", "null"] },
+        "2": { "type": ["boolean", "null"] },
+        "3": { "type": ["boolean", "null"] },
+        "4": { "type": ["number", "null"] },
+        "5": { "enum": ["unknown", "known", "novel_candidate", null] }
+      }
+    },
+    "hazard_assessed": { "type": ["integer", "null"], "minimum": 0, "maximum": 3 },
+    "messages": { "type": "array", "items": { "type": "string" } },
+    "verifier_version": { "type": "string" }
+  }
+}

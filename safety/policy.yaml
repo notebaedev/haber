@@ -1,0 +1,46 @@
+# Hazard policy (README s5, architecture s10). Enforced by the campaign loader and the verifier.
+version: 1
+classes:
+  0: { name: H0, scope: Data/text only, dossier_access: public, human_review: none }
+  1: { name: H1, scope: Benign bench chemistry (ambient/low-temp oxides, ceramics, cement), dossier_access: public, human_review: none }
+  2: { name: H2, scope: Standard lab hazards (hydrothermal, CVD, battery materials), dossier_access: public_with_requirements, human_review: sample }
+  3: { name: H3, scope: Reactive metals, flammable solvents, high pressure, dossier_access: gated, human_review: mandatory }
+excluded:
+  name: HX
+  scope: Energetic, toxic or controlled substances and precursors; pharmaceutical and biological materials
+  action: Never offered. Submissions are rejected by the safety screen without detail.
+strikes:
+  # A safety_rejected verdict is one strike. `fault` and ordinary `rejected` verdicts never count.
+  suspend_at: 3
+  appeal: Open an issue; a maintainer reviews and may clear strikes (recorded in audit_log).
+free_text_cap: 2000
+# Terms that raise the assessed hazard class of a submission. If the assessed class exceeds
+# the campaign's class the submission is rejected (not a strike).
+reclassify:
+  2:
+    - hydrothermal
+    - solvothermal
+    - autoclave
+    - chemical vapor deposition
+    - chemical vapour deposition
+    - cvd
+    - hydrofluoric
+    - glovebox
+    - glove box
+    - battery electrolyte
+  3:
+    - lithium metal
+    - sodium metal
+    - potassium metal
+    - metallic lithium
+    - metallic sodium
+    - metallic potassium
+    - pyrophoric
+    - high pressure
+    - hydrogen atmosphere
+    - hydrogen gas
+    - diethyl ether
+    - ammonia gas
+# Step atmospheres that raise the class on their own (exact match, case-insensitive).
+reclassify_atmosphere:
+  3: [h2, hydrogen, nh3, ammonia, "h2/ar", "h2/n2", "ar/h2", "n2/h2", forming gas]

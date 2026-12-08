@@ -1,0 +1,78 @@
+# Stage 2 of the submission pipeline: TRUSTED. Runs on workflow_run from the default branch,
+# with secrets, and never checks out or executes anything from the PR.
+#
+# It does not take stage 1 on trust. Before acting it re-derives from the GitHub API that the
+# PR is open, that its head is the commit stage 1 looked at, and that it adds exactly one file
+# under submissions/. A PR that edits workflows, the verifier or the safety lists to forge a
+# verdict therefore fails here. The submission file is then re-fetched by commit SHA and
+# re-verified with the default branch's verifier, so the verdict that counts is computed here.
+#
+# Tiers 4 (held-out scoring) and 5 (novelty) will be added to this stage (TODO Phase 9/10).
+name: merge
+on:
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.workflow_run.event == 'pull_request'
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out default branch (trusted code)
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r verifier/requirements.txt
+      - name: Download stage 1 output (data only)
+        uses: actions/download-artifact@v4
+        with: { name: verdict, path: stage1, run-id: "${{ github.event.workflow_run.id }}", github-token: "${{ github.token }}" }
+        continue-on-error: true
+      - name: Decide
+        id: decide
+        env:
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          PYTHONPATH: verifier
+        run: python3 scripts/decide.py
+      - name: Comment, label, merge
+        if: steps.decide.outputs.pr != ''
+        env:
+          PR: ${{ steps.decide.outputs.pr }}
+          VERDICT: ${{ steps.decide.outputs.verdict }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr comment "$PR" --body-file out/comment.md
+          gh pr edit "$PR" --add-label "haber:$VERDICT" || true
+          if [ "$VERDICT" = "accepted" ]; then
+            gh pr merge "$PR" --squash --match-head-commit "$SHA"
+          elif [ "$VERDICT" = "rejected" ] || [ "$VERDICT" = "safety_rejected" ]; then
+            gh pr close "$PR"
+          fi
+      - name: Commit verdict sidecar (the ledger entry D1 is rebuilt from)
+        if: steps.decide.outputs.verdict == 'accepted'
+        env:
+          SIDECAR: ${{ steps.decide.outputs.sidecar }}
+        run: |
+          git pull --ff-only origin "$GITHUB_REF_NAME"
+          mkdir -p "$(dirname "$SIDECAR")" && cp out/sidecar.json "$SIDECAR"
+          git config user.name "haber-bot" && git config user.email "haber-bot@users.noreply.github.com"
+          git add "$SIDECAR" && git commit -m "haber: verdict for PR #${{ steps.decide.outputs.pr }}" && git push
+      - name: Notify the desk (signed like a GitHub webhook)
+        if: steps.decide.outputs.pr != ''
+        env:
+          HABER_WEBHOOK_URL: ${{ vars.HABER_WEBHOOK_URL }}
+          HABER_WEBHOOK_SECRET: ${{ secrets.HABER_WEBHOOK_SECRET }}
+        run: |
+          [ -n "$HABER_WEBHOOK_URL" ] || { echo "HABER_WEBHOOK_URL not set; skipping"; exit 0; }
+          SIG="sha256=$(openssl dgst -sha256 -hmac "$HABER_WEBHOOK_SECRET" -hex < out/event.json | sed 's/^.* //')"
+          curl --fail-with-body -sS -X POST "$HABER_WEBHOOK_URL" \
+            -H "Content-Type: application/json" -H "X-GitHub-Event: haber_verdict" \
+            -H "X-GitHub-Delivery: verdict-${{ github.event.workflow_run.id }}-${{ github.run_attempt }}" \
+            -H "X-Hub-Signature-256: $SIG" --data-binary @out/event.json

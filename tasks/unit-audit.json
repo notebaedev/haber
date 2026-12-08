@@ -1,0 +1,6 @@
+{
+  "campaign": "unit-audit",
+  "tasks": [
+    { "id": "ua-0001", "kind": "audit", "title": "Unit audit: sample table 001", "input_ref": "datasets/samples/v0/table-001.csv", "hazard_class": 0, "difficulty": 1 }
+  ]
+}

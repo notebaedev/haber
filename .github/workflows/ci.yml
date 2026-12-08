@@ -1,0 +1,31 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+    # Submission PRs are handled by verify.yml; everything else gets the full suite.
+    paths-ignore: ["submissions/**"]
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gen
+      - run: pnpm typecheck
+      - run: pnpm -r test
+  verifier-and-safety:
+    # Runs on every change, so any edit under safety/ or to the screener is covered.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: verifier/requirements-dev.txt }
+      - run: pip install -r verifier/requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: verifier
+      - run: docker build -f verifier/Dockerfile -t haber-verifier .

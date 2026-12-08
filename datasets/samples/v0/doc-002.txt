@@ -1,0 +1,3 @@
+[SYNTHETIC SAMPLE DOCUMENT - not published literature]
+
+Zinc ferrite was synthesised from zinc oxide (ZnO, 8.14 g) and iron(III) oxide (Fe2O3, 15.97 g). The oxides were mixed by hand in an agate mortar for 30 min and then heated in a box furnace at 900 C for 10 h in air. The product was cooled in the furnace and reground. XRD showed spinel ZnFe2O4 together with residual Fe2O3. A second heating at 1000 C for 10 h removed the residual Fe2O3 reflections.

@@ -1,0 +1,12 @@
+id: oxide-recipes
+title: Oxide synthesis recipes
+description: Extract structured synthesis recipes for oxides from supplied source text, with exact quote spans for every key field.
+group: A
+hazard_class: 1
+status: open
+modes: [extract]
+task_kinds: [extract_recipe]
+verification_tiers: [S, 0, 1, 2]
+dossier: { access: none }
+lease: { max_per_task: 2 }
+instructions: Extract the recipe from the source at inputRef. Quote spans must be copied exactly from that source. Record anything the source does not state under not_stated.

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/campaign.schema.json",
+  "title": "haber campaign config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "group", "hazard_class", "status", "modes", "task_kinds", "verification_tiers", "dossier"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 600 },
+    "group": { "enum": ["A", "B", "C", "D"] },
+    "hazard_class": { "enum": [0, 1, 2, 3] },
+    "status": { "enum": ["draft", "open", "paused", "closed"] },
+    "modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["extract", "audit", "score", "propose", "dossier"] } },
+    "task_kinds": { "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["extract_recipe", "reconcile", "audit", "known_already", "retrodict", "propose_route", "write_dossier"] } },
+    "verification_tiers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["S", 0, 1, 2, 3, 4, 5] } },
+    "dossier": { "type": "object", "additionalProperties": false, "required": ["access"],
+      "properties": { "access": { "enum": ["none", "public", "public_with_requirements", "gated"] } } },
+    "lease": { "type": "object", "additionalProperties": false,
+      "properties": { "max_per_task": { "type": "integer", "minimum": 1, "maximum": 10 } } },
+    "instructions": { "type": "string", "maxLength": 600 }
+  }
+}

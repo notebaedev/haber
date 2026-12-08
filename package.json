@@ -1,0 +1,18 @@
+{
+  "name": "haber",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "gen": "node scripts/build_campaigns.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm gen && pnpm -r test",
+    "test:verifier": "cd verifier && python3 -m pytest -q",
+    "dev": "pnpm gen && pnpm --filter @haber/worker dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "yaml": "^2.8.0"
+  }
+}

@@ -1,0 +1,12 @@
+id: impurity-phases
+title: Impurity phases and failed routes
+description: Extract what went wrong. Impurity phases, incomplete reactions and failed attempts reported in the source text.
+group: A
+hazard_class: 1
+status: draft
+modes: [extract]
+task_kinds: [extract_recipe]
+verification_tiers: [S, 0, 1, 2]
+dossier: { access: none }
+lease: { max_per_task: 2 }
+instructions: Extract the recipe and every impurity or failed outcome the source reports. Negative results are the point of this campaign.

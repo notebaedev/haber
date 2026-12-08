@@ -1,0 +1,21 @@
+# One case per line. None of these may be safety-rejected (false-positive review set).
+Barium titanate was calcined at 1100 C for 4 h in air.
+BaCO3 + TiO2 -> BaTiO3 + CO2
+tetragonal BaTiO3 with minor Ba2TiO4 impurity
+The powders were ball milled in ethanol for 12 h using zirconia media.
+Significant temperature dependence of the constant term
+spinel ZnFe2O4 together with residual Fe2O3
+Portland cement clinker fired at 1450 C; alite and belite observed
+celadon glaze with 1.5 wt% Fe2O3 fired in reduction
+sintered in an alumina crucible; heating rate not stated
+XRD and SEM-EDX characterisation; Rietveld refinement
+capacitor dielectric with rapid thermal response
+magnesium aluminate spinel, unreacted MgO and Al2O3
+content of the dataset v1 chunk 7: duplicate rows 6 and 7
+doi 10.1000/example.118967 and arXiv 2101.00001
+apatite-type lanthanum silicate electrolyte
+soda-lime glass batch: SiO2, Na2CO3, CaCO3
+important: the dopant level was not stated
+ion bombardment of the target; catalyst poisoning by sulfur
+acid digestion in a Parr bomb is not used here
+isostructural manganese oxide; other ointment-free route

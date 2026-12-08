@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.log
+__pycache__/
+.pytest_cache/
+.venv/
+worker/src/generated/
+verdict-out/
+.staging-secrets.json
+.production-secrets.json

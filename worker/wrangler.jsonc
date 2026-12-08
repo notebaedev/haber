@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "haber-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Static site (join.txt, live board, campaign and dossier pages). /api/* always hits the Worker.
+  "assets": { "directory": "../site", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "404-page" },
+  "d1_databases": [{ "binding": "DB", "database_name": "haber", "database_id": "087bea75-e29b-445a-ab8f-eb14631d99cf", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts" }],
+  "durable_objects": { "bindings": [{ "name": "CAMPAIGN", "class_name": "CampaignDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CampaignDO"] }],
+  "queues": {
+    "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events" }],
+    "consumers": [{ "queue": "haber-gh-events", "max_retries": 5, "dead_letter_queue": "haber-gh-events-dlq" }]
+  },
+  // Hourly leaderboard recompute. (Weekly D1 export is a TODO Phase 12 item.)
+  "triggers": { "crons": ["0 * * * *"] },
+  // Secrets (wrangler secret put): SESSION_SECRET, GITHUB_WEBHOOK_SECRET, ADMIN_TOKEN, EMAIL_HASH_SALT
+  "env": {
+    "staging": {
+      "name": "haber-worker-staging",
+      // Reachable on workers.dev as well, so staging works before haber.science DNS does.
+      "workers_dev": true,
+      "routes": [{ "pattern": "staging.haber.science", "custom_domain": true }],
+      "d1_databases": [{ "binding": "DB", "database_name": "haber-staging", "database_id": "b3d1a2aa-e4d9-49a4-868b-d32c2a7b4231", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts-staging" }],
+      "durable_objects": { "bindings": [{ "name": "CAMPAIGN", "class_name": "CampaignDO" }] },
+      "queues": {
+        "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events-staging" }],
+        "consumers": [{ "queue": "haber-gh-events-staging", "max_retries": 5, "dead_letter_queue": "haber-gh-events-staging-dlq" }]
+      }
+    },
+    "production": {
+      "name": "haber-worker",
+      "routes": [{ "pattern": "haber.science", "custom_domain": true }],
+      "d1_databases": [{ "binding": "DB", "database_name": "haber", "database_id": "087bea75-e29b-445a-ab8f-eb14631d99cf", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts" }],
+      "durable_objects": { "bindings": [{ "name": "CAMPAIGN", "class_name": "CampaignDO" }] },
+      "queues": {
+        "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events" }],
+        "consumers": [{ "queue": "haber-gh-events", "max_retries": 5, "dead_letter_queue": "haber-gh-events-dlq" }]
+      }
+    }
+  }
+}

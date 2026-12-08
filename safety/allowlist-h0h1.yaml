@@ -1,0 +1,6 @@
+# Elements that may appear in H0/H1 submissions without human review.
+# Anything not listed here (and not denied in denylist.yaml) is held for review.
+version: 1
+elements: [H, Li, B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Sc, Ti, V, Mn, Fe, Co, Ni, Cu, Zn,
+           Ga, Ge, Sr, Y, Zr, Nb, Mo, Ag, In, Sn, Ba, La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er,
+           Tm, Yb, Lu, Hf, Ta, W, Bi]

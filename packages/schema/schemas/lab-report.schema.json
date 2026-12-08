@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/lab-report.schema.json",
+  "title": "haber lab report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dossier_id", "lab_name", "outcome"],
+  "properties": {
+    "dossier_id": { "type": "string" },
+    "lab_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "outcome": { "enum": ["confirmed", "refuted", "inconclusive", "not_attempted"] },
+    "raw_data_key": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"], "maxLength": 4000 },
+    "is_public": { "type": "boolean" }
+  }
+}

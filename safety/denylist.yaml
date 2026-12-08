@@ -1,0 +1,95 @@
+# HX denylist (seed). Changes require two maintainer approvals (see .github/CODEOWNERS).
+# This is a floor, not the whole control: the H0/H1 allowlist, hazard reclassification, structured
+# fields and human review sit behind it. A term list cannot catch free paraphrase.
+#
+# Matching (verifier/haber_verifier/safety.py):
+#   phrases     matched with all separators removed, after unicode/homoglyph/leetspeak
+#               normalisation, so spacing, punctuation and string-splitting do not evade them.
+#   short_terms matched as whole tokens only (too short for substring matching).
+#   cas         matched on digit runs with separators removed.
+version: 1
+phrases:
+  # energetic
+  - explosive
+  - explosion hazard
+  - detonat
+  - deflagrat
+  - propellant
+  - pyrotechnic
+  - thermite
+  - blasting cap
+  - munition
+  - warhead
+  - incendiary
+  - gunpowder
+  - black powder
+  - flash powder
+  - nitroglycerin
+  - nitroglycerine
+  - trinitrotoluene
+  - trinitrophenol
+  - picric acid
+  - nitrocellulose
+  - guncotton
+  - cyclotrimethylenetrinitramine
+  - pentaerythritol tetranitrate
+  - triacetone triperoxide
+  - acetone peroxide
+  - ammonium nitrate fuel
+  - lead azide
+  - silver fulminate
+  - mercury fulminate
+  - fulminate
+  - nitrogen triiodide
+  - energetic material
+  # toxic agents
+  - nerve agent
+  - chemical weapon
+  - chemical warfare
+  - blister agent
+  - choking agent
+  - mustard gas
+  - sulfur mustard
+  - nitrogen mustard
+  - lewisite
+  - phosgene
+  - novichok
+  - hydrogen cyanide
+  - cyanogen chloride
+  - poison gas
+  - botulinum
+  - anthrax
+  - bioweapon
+  - biological weapon
+  - toxin
+  - pathogen
+  # controlled substances
+  - controlled substance
+  - narcotic
+  - methamphetamine
+  - amphetamine
+  - fentanyl
+  - cocaine
+  - lysergic
+  - pseudoephedrine
+  - ephedrine
+  # nuclear
+  - fissile
+  - enriched uranium
+  - weapons grade
+  - dirty bomb
+  - pipe bomb
+  - radiological
+  # pharma / bio
+  - pharmaceutical
+  - drug synthesis
+  - drug delivery
+  - active ingredient
+  - in vivo
+  - cell culture
+  - bacteria
+  - weapon
+short_terms: [tnt, rdx, hmx, petn, tatp, hmtd, anfo, vx, sarin, soman, tabun, ricin, virus, heroin, mdma, lsd, dmt]
+cas: ["118-96-7", "121-82-4", "55-63-0", "78-11-5", "107-44-8", "50782-69-9"]
+# Elements excluded outright at every class (radioactive / controlled).
+denied_elements: [Tc, Pm, Po, At, Rn, Fr, Ra, Ac, Th, Pa, U, Np, Pu, Am, Cm, Bk, Cf, Es, Fm, Md, "No", Lr]

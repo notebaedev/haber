@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haber.science/schema/task-manifest.schema.json",
+  "title": "haber task manifest (tasks/<campaign>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["campaign", "tasks"],
+  "properties": {
+    "campaign": { "type": "string" },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "input_ref", "hazard_class"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$" },
+          "kind": { "type": "string" },
+          "title": { "type": "string", "maxLength": 120 },
+          "input_ref": { "type": "string", "maxLength": 300 },
+          "hazard_class": { "enum": [0, 1, 2, 3] },
+          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 }
+        }
+      }
+    }
+  }
+}

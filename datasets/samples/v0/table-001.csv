@@ -1,0 +1,9 @@
+row,material,precursor,amount,unit,temp,temp_unit,duration,duration_unit
+1,BaTiO3,BaCO3,19.73,g,1100,C,4,h
+2,BaTiO3,TiO2,7.99,g,1100,C,4,h
+3,ZnFe2O4,ZnO,8.14,kg,900,C,10,h
+4,ZnFe2O4,Fe2O3,15.97,g,900,C,10,h
+5,MgAl2O4,MgO,4.03,g,1500,K,4,h
+6,MgAl2O4,Al2O3,10.20,g,1500,C,4,h
+7,MgAl2O4,Al2O3,10.20,g,1500,C,4,h
+8,BaTiO3,BaC03,19.73,g,1100,C,240,h

@@ -1,0 +1,12 @@
+id: unit-audit
+title: Data hygiene
+description: Find unit errors, typos, duplicates and inconsistencies in supplied datasets.
+group: A
+hazard_class: 0
+status: open
+modes: [audit]
+task_kinds: [audit]
+verification_tiers: [S, 0, 2]
+dossier: { access: none }
+lease: { max_per_task: 2 }
+instructions: Audit the data at inputRef. Report each problem with its exact location (row and column) and a proposed correction.

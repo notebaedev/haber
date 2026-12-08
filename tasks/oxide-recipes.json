@@ -1,0 +1,8 @@
+{
+  "campaign": "oxide-recipes",
+  "tasks": [
+    { "id": "ox-0001", "kind": "extract_recipe", "title": "Extract recipe: sample doc 001", "input_ref": "datasets/samples/v0/doc-001.txt", "hazard_class": 1, "difficulty": 1 },
+    { "id": "ox-0002", "kind": "extract_recipe", "title": "Extract recipe: sample doc 002", "input_ref": "datasets/samples/v0/doc-002.txt", "hazard_class": 1, "difficulty": 1 },
+    { "id": "ox-0003", "kind": "extract_recipe", "title": "Extract recipe: sample doc 003", "input_ref": "datasets/samples/v0/doc-003.txt", "hazard_class": 1, "difficulty": 2 }
+  ]
+}

@@ -1,0 +1,61 @@
+# Stage 1 of the submission pipeline (architecture s8.1, s11): UNTRUSTED.
+# Runs on pull_request with no secrets and a read-only token. The verifier, schemas, safety
+# lists, campaigns, tasks and datasets all come from the base branch; the PR's content is
+# checked out separately and only ever read as data.
+#
+# A PR can change this file for its own run. That is why merge.yml (trusted) independently
+# re-checks that the PR touches exactly one file under submissions/ before believing any
+# verdict produced here.
+name: verify
+on:
+  pull_request:
+    paths: ["submissions/**"]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out base branch (trusted code)
+        uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.base.sha }}", path: base, persist-credentials: false }
+      - name: Check out PR head (data only)
+        uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha }}", path: pr, persist-credentials: false, sparse-checkout: submissions }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r base/verifier/requirements.txt
+      - name: Find the submission file
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | [.status, .filename] | @tsv' > changed.tsv
+          python3 base/scripts/check_pr_paths.py changed.tsv >> "$GITHUB_OUTPUT"
+      - name: Run verifier (tiers S, 0, 1, 2)
+        env:
+          SUBMISSION: ${{ steps.files.outputs.path }}
+          PATH_ERROR: ${{ steps.files.outputs.error }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PYTHONPATH: base/verifier
+        run: |
+          mkdir -p verdict-out
+          if [ -n "$PATH_ERROR" ]; then
+            python3 base/scripts/check_pr_paths.py --verdict "$PATH_ERROR" > verdict-out/verdict.json
+          else
+            python3 -m haber_verifier "$SUBMISSION" --repo-root pr --home base --pr-author "$AUTHOR" --out verdict-out/verdict.json
+          fi
+          cat verdict-out/verdict.json
+      - name: Record PR metadata for the trusted stage
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '{"pr_number": %s, "head_sha": "%s"}\n' "$PR" "$SHA" > verdict-out/pr.json
+      - uses: actions/upload-artifact@v4
+        with: { name: verdict, path: verdict-out/, retention-days: 14 }
