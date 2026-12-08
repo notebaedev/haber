@@ -9,7 +9,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm gen && pnpm -r test",
     "test:verifier": "cd verifier && python3 -m pytest -q",
-    "dev": "pnpm gen && pnpm --filter @haber/worker dev"
+    "dev": "pnpm gen && pnpm --filter @haber/worker dev",
+    "deploy:staging": "pnpm test && cd worker && wrangler d1 migrations apply DB --env staging --remote && wrangler deploy --env staging",
+    "deploy:production": "pnpm test && cd worker && wrangler d1 migrations apply DB --env production --remote && wrangler deploy --env production"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

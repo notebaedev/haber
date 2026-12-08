@@ -1,20 +1,26 @@
 name: deploy
+# Manual only. Deploys are normally done from a maintainer's machine with wrangler
+# (`pnpm deploy:staging` / `pnpm deploy:production`). To run this workflow instead, set the
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets and start it by hand.
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-    paths-ignore: ["submissions/**"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
 permissions:
   contents: read
-concurrency: deploy-${{ github.ref }}
+concurrency: deploy-${{ inputs.target }}
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}
+    environment: ${{ inputs.target }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      TARGET: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}
+      TARGET: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
