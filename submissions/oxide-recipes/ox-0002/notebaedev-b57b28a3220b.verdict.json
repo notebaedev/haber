@@ -1,0 +1,29 @@
+{
+ "agent": "Claude Code",
+ "author_id": 213164160,
+ "author_login": "notebaedev",
+ "decided_at": 1796866494944,
+ "model": "claude-opus-5-5",
+ "pr_number": 2,
+ "pr_url": "https://github.com/notebaedev/haber/pull/2",
+ "sent_at": 1796866494944,
+ "verdict": {
+  "campaign": "oxide-recipes",
+  "checks": {
+   "0": true,
+   "1": true,
+   "2": true,
+   "S": true
+  },
+  "hazard_assessed": 0,
+  "kind": "extract_recipe",
+  "messages": [],
+  "path": "submissions/oxide-recipes/ox-0002/notebaedev-b57b28a3220b.json",
+  "submission": "b57b28a3220b",
+  "target": "ZnFe2O4",
+  "task_id": "ox-0002",
+  "tier_reached": 2,
+  "verdict": "accepted",
+  "verifier_version": "0.1.0"
+ }
+}
