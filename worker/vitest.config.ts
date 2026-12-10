@@ -17,5 +17,7 @@ export default defineConfig({
       },
     })),
   ],
-  test: { include: ["test/**/*.test.ts"] },
+  // Test files share one local D1 and Durable Object store and each test resets it, so files must
+  // not run at the same time: one file's reset wipes another's rows mid-test.
+  test: { include: ["test/**/*.test.ts"], fileParallelism: false },
 });

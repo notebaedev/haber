@@ -83,13 +83,24 @@ export async function applyVerdict(env: Env, ev: VerdictEvent): Promise<ApplyRes
   const evidence = evidenceFromChecks(task.kind, v.checks);
   const label = v.verdict === "accepted" ? labelFor(evidence) : null;
   const decided = v.verdict === "pending" ? null : now;
-  const stmts: D1PreparedStatement[] = [
+  // The queue delivers at least once and may deliver the same event twice at the same time, so the
+  // check above is not enough. The batch is one transaction: credit is granted only while the
+  // submission is still undecided, and the upsert that decides it comes after.
+  const undecided = "NOT EXISTS (SELECT 1 FROM submission WHERE id=? AND verdict NOT IN ('pending','fault'))";
+  const stmts: D1PreparedStatement[] = [];
+  if (v.verdict === "accepted") {
+    stmts.push(db.prepare(`UPDATE contributor SET points=points+? WHERE github_login=? AND ${undecided}`)
+      .bind(POINTS_PER_DIFFICULTY * task.difficulty, login, id));
+  }
+  const upsertAt = stmts.length;
+  stmts.push(
     db.prepare(
       `INSERT INTO submission (id, task_id, github_login, agent, model, pr_number, pr_url, artifact_hash, tier_reached, verdict, label, created_at, decided_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-       ON CONFLICT(id) DO UPDATE SET tier_reached=excluded.tier_reached, verdict=excluded.verdict, label=excluded.label, decided_at=excluded.decided_at`)
+       ON CONFLICT(id) DO UPDATE SET tier_reached=excluded.tier_reached, verdict=excluded.verdict, label=excluded.label, decided_at=excluded.decided_at
+       WHERE submission.verdict IN ('pending','fault') AND submission.verdict <> excluded.verdict`)
       .bind(id, task.id, login, ev.agent ?? null, ev.model ?? null, ev.pr_number, ev.pr_url, v.submission, v.tier_reached, v.verdict, label, now, decided),
-  ];
+  );
   if (v.verdict === "accepted") {
     stmts.push(
       db.prepare(
@@ -98,11 +109,11 @@ export async function applyVerdict(env: Env, ev: VerdictEvent): Promise<ApplyRes
         .bind(id, id, task.campaign_id, v.target ?? task.id, `${task.kind} for ${task.id}`,
           +evidence.structural_ok, +evidence.balance_ok, +evidence.citations_ok, +evidence.recompute_ok,
           evidence.retro_score, evidence.novelty, now),
-      db.prepare("UPDATE contributor SET points=points+? WHERE github_login=?").bind(POINTS_PER_DIFFICULTY * task.difficulty, login),
       db.prepare("UPDATE task SET status='done' WHERE id=?").bind(task.id),
     );
   }
-  await db.batch(stmts);
+  const done = await db.batch(stmts);
+  if ((done[upsertAt]?.meta.changes ?? 0) === 0) return "duplicate"; // another delivery decided it first
   if (v.verdict === "safety_rejected") await strike(db, login, id);
   if (v.verdict === "accepted") {
     await env.CAMPAIGN.get(env.CAMPAIGN.idFromName(task.campaign_id)).setStatus(task.id, "done");

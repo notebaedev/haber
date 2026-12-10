@@ -14,12 +14,20 @@ async function deliver(payload: unknown, event = "haber_verdict") {
   await worker.queue(batch, env);
   return getQueueResult(batch, ctx);
 }
+/**
+ * The local queue really delivers what the webhook enqueues, a moment later. A test that enqueues
+ * waits here for that delivery, or it lands in whichever test runs next.
+ */
+async function until(ok: () => Promise<boolean>, ms = 20_000): Promise<void> {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 50))) if (await ok()) return;
+  throw new Error("the queued event was not delivered in time");
+}
 const contributor = (login: string) => env.DB.prepare("SELECT * FROM contributor WHERE github_login=?").bind(login)
   .first<{ points: number; strikes: number; suspended: number; github_id: number }>();
 
 describe("webhook intake", () => {
   it("rejects unsigned, mis-signed and replayed events; accepts and dedupes signed ones", async () => {
-    const ev = verdictEvent({ pr: 1, login: "octocat", id: 1 });
+    const ev = verdictEvent({ pr: 1, login: "octocat", id: 1, task: "ox-9999" }); // no such task: delivery is dropped
     expect((await post("/webhooks/github", ev, { "X-GitHub-Event": "haber_verdict", "X-GitHub-Delivery": "delivery-x1" })).status).toBe(401);
     expect((await signedEvent("haber_verdict", ev, { secret: "wrong" })).status).toBe(401);
     expect((await signedEvent("haber_verdict", { ...ev, sent_at: Date.now() - 3_600_000 })).status).toBe(400);
@@ -31,6 +39,7 @@ describe("webhook intake", () => {
     expect(first.status).toBe(202);
     const again = await signedEvent("haber_verdict", ev, { delivery: "delivery-same" });
     expect(await again.json()).toEqual({ duplicate: true });
+    await until(async () => ((await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action='event_dropped'").first<{ n: number }>())?.n ?? 0) >= 1);
   });
   it("needs a delivery id", async () => {
     expect((await signedEvent("haber_verdict", verdictEvent({ pr: 1, login: "octocat", id: 1 }), { delivery: "x" })).status).toBe(400);
@@ -124,7 +133,7 @@ describe("verdict consumer", () => {
   it("end to end: signed webhook -> queue -> credit on the contributor page", async () => {
     await seed();
     expect((await signedEvent("haber_verdict", verdictEvent({ pr: 42, login: "octocat", id: 1 }))).status).toBe(202);
-    await deliver(verdictEvent({ pr: 42, login: "octocat", id: 1 })); // the queue hop
+    await until(async () => (await contributor("octocat"))?.points === 10); // the queue hop
     const page = (await (await api("/contributors/OctoCat")).json()) as any;
     expect(page).toMatchObject({ login: "octocat", points: 10 });
     expect(page.submissions).toMatchObject([{ task_id: "ox-0001", verdict: "accepted", label: "extracted" }]);
