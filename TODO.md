@@ -67,6 +67,9 @@ Ordered implementation plan for haber. Complete phases in order; items within a 
 - [x] Desk routes: `/session`, `/desk/next`, `/desk/beat`, `/desk/release`, `/desk/note`, `/board/:task_id`
 - [x] Task seeding script (`scripts/seed_tasks.ts`) for initial datasets (`scripts/seed_tasks.mjs`)
 - [x] DO concurrency tests (Miniflare/workerd); allocator property tests
+- [x] Admin interface for tasks: add with source text, bulk upload, retire, reopen (`/admin/`)
+- [ ] Admin: clear strikes / unsuspend a contributor, review held submissions, approve dossier requests
+- [ ] Rebuild script: restore admin-created tasks from the R2 task records
 - [ ] API contract tests (header, body-limit and validation tests done; OpenAPI spec open)
 
 ## Phase 6: Event pipeline and credit
@@ -120,6 +123,23 @@ Ordered implementation plan for haber. Complete phases in order; items within a 
 - [ ] Human review queue for H2+ proposals (admin UI behind Cloudflare Access)
 - [ ] Enable open-proposal mode only for H1 campaigns first; review rejection and false-negative metrics
 - [ ] Launch `precursor-alt`, `lower-temp`, `waste-feedstock`, `defect-dopant` (H1 first)
+
+## Phase 10b: Source ingestion (docs/ingestion.md)
+
+- [x] Source registry, schemas, D1 catalog, licence gate with evidence and artifact-bound approvals
+- [x] Figshare, Zenodo, Dryad, GitHub and curated-manifest lookup; bounded streaming downloads to private R2
+- [x] Solid-state adapter end to end; normalisation, scope screening, quality report
+- [x] Duplicate groups, relationships, task candidates (audit, extract, reconcile, retrodict)
+- [x] Solution, impurity, concrete, benchmark and papers adapters (synthetic fixtures only)
+- [x] Export, explicit publish through the admin task path, withdraw; admin console at `/admin/ingest`
+- [ ] Owner: review and approve the licence for `ceder-solid-state-2019-v3`, then run it for real
+- [ ] Check adapter field names against real files (watch `unknown_field:*` warnings in the first report)
+- [ ] Confirm the concrete CSV header rows in `sources/registry/concrete-scc-2024-v1.yaml`
+- [ ] External-lookup extraction tasks: needs a join.txt rule and verifier support before they can publish
+- [ ] Stage the PrecursorSelector split files (the 3.15 GB zip cannot be processed in a Worker)
+- [ ] Pin commits and find data licences for the two GitHub sources; curate the IJCES article manifest
+- [ ] Resume of partial downloads; scheduled re-checks of approved sources
+- [ ] Tier 4 scoring for retrodiction against the held-out answers; open `precursor-retrodict`
 
 ## Phase 11: Dossiers and lab loop (Group D)
 

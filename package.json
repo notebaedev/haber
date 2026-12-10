@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.12.1",
   "engines": { "node": ">=20" },
   "scripts": {
-    "gen": "node scripts/build_campaigns.mjs",
+    "gen": "node scripts/build_campaigns.mjs && node packages/schema/scripts/build_schemas.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm gen && pnpm -r test",
     "test:verifier": "cd verifier && python3 -m pytest -q",

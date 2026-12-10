@@ -1,9 +1,10 @@
-import { Hono } from "hono";
-import { TaskManifest, taskAllowedInCampaign } from "@haber/schema";
+import { Hono, type MiddlewareHandler } from "hono";
+import { AdminTaskCreate, ID_RE, TaskManifest, taskAllowedInCampaign } from "@haber/schema";
 import type { AppEnv } from "../env";
 import { getCampaign, listCampaigns } from "../lib/campaigns";
 import { safeEqual, verifyGithubSignature } from "../lib/crypto";
 import { audit, recomputeLeaderboard, seedTasks, syncCampaigns } from "../lib/db";
+import { createTaskWithSource } from "../lib/tasks";
 import { body, err } from "./desk";
 
 export const hooks = new Hono<AppEnv>();
@@ -37,11 +38,12 @@ hooks.post("/webhooks/github", async (c) => {
 });
 
 // --- Admin. Cloudflare Access (SSO + MFA) sits in front of /api/admin/*; the token is defence in depth. ---
-hooks.use("/admin/*", async (c, next) => {
+export const adminAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   const m = /^Bearer (\S+)$/.exec(c.req.header("Authorization") ?? "");
   if (!c.env.ADMIN_TOKEN || !m || !(await safeEqual(m[1]!, c.env.ADMIN_TOKEN))) return err(c, 401, "unauthorized");
   await next();
-});
+};
+hooks.use("/admin/*", adminAuth);
 
 /** Load a task manifest (tasks/<campaign>.json) into D1 and the campaign's DO. Idempotent. */
 hooks.post("/admin/seed", async (c) => {
@@ -61,4 +63,62 @@ hooks.post("/admin/seed", async (c) => {
 hooks.post("/admin/leaderboard", async (c) => {
   await recomputeLeaderboard(c.env.DB);
   return c.json({ ok: true });
+});
+
+// --- Task management (used by the admin page at /admin/) ---
+
+hooks.get("/admin/campaigns", async (c) => {
+  const counts = await c.env.DB.prepare("SELECT campaign_id, status, COUNT(*) AS n FROM task GROUP BY campaign_id, status")
+    .all<{ campaign_id: string; status: string; n: number }>();
+  return c.json({
+    campaigns: listCampaigns().map((k) => ({
+      id: k.id, title: k.title, status: k.status, hazard: k.hazard_class, taskKinds: k.task_kinds,
+      tasks: Object.fromEntries(counts.results.filter((r) => r.campaign_id === k.id).map((r) => [r.status, r.n])),
+    })),
+  });
+});
+
+hooks.get("/admin/tasks", async (c) => {
+  const campaign = getCampaign(c.req.query("campaign") ?? "");
+  if (!campaign) return err(c, 404, "unknown_campaign");
+  const rows = await c.env.DB.prepare(
+    `SELECT t.id, t.kind, t.title, t.hazard_class, t.difficulty, t.status, t.created_at, t.source_key IS NOT NULL AS has_source,
+            (SELECT COUNT(*) FROM submission s WHERE s.task_id=t.id) AS submissions
+     FROM task t WHERE t.campaign_id=? ORDER BY t.created_at DESC, t.id LIMIT 1000`).bind(campaign.id).all();
+  return c.json({ campaign: campaign.id, tasks: rows.results });
+});
+
+/** Create one task with its source text. The text goes to R2; D1 and the campaign's DO get the task. */
+hooks.post("/admin/tasks", async (c) => {
+  const b = await body(c, AdminTaskCreate);
+  if (!b) return err(c, 400, "invalid_body");
+  const campaign = getCampaign(b.campaign);
+  if (!campaign) return err(c, 404, "unknown_campaign");
+  if (!taskAllowedInCampaign(b.hazard_class, b.kind, campaign)) return err(c, 400, "task_not_allowed_in_campaign");
+  const suffix = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => (x % 36).toString(36)).join("");
+  const id = b.id ?? `${campaign.id.slice(0, 2)}-${suffix}`;
+  await syncCampaigns(c.env.DB, listCampaigns());
+  const made = await createTaskWithSource(c.env, new URL(c.req.url).origin,
+    { id, campaign: campaign.id, kind: b.kind, title: b.title, hazard_class: b.hazard_class, difficulty: b.difficulty ?? 1, source_text: b.source_text }, Date.now());
+  if (!made.created) return err(c, 409, "task_id_exists");
+  const inputRef = made.input_ref;
+  await audit(c.env.DB, "admin", "task_created", id, campaign.id).run();
+  return c.json({ id, campaign: campaign.id, input_ref: inputRef }, 201);
+});
+
+/** Retire a task (no longer offered; holders are told to stop) or reopen a retired one. */
+hooks.post("/admin/tasks/:id/:action{retire|reopen}", async (c) => {
+  const id = c.req.param("id");
+  const action = c.req.param("action");
+  if (!ID_RE.test(id)) return err(c, 400, "invalid_task_id");
+  const t = await c.env.DB.prepare("SELECT campaign_id, status FROM task WHERE id=?").bind(id).first<{ campaign_id: string; status: string }>();
+  if (!t) return err(c, 404, "unknown_task");
+  if (t.status === "done") return err(c, 409, "task_is_done");
+  const status = action === "retire" ? "retired" : "open";
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE task SET status=? WHERE id=?").bind(status, id),
+    audit(c.env.DB, "admin", `task_${status}`, id),
+  ]);
+  await c.env.CAMPAIGN.get(c.env.CAMPAIGN.idFromName(t.campaign_id)).setStatus(id, status);
+  return c.json({ id, status });
 });

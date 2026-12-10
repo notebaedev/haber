@@ -14,6 +14,10 @@
     "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events" }],
     "consumers": [{ "queue": "haber-gh-events", "max_retries": 5, "dead_letter_queue": "haber-gh-events-dlq" }]
   },
+  // Source ingestion runs as a Workflow (docs/ingestion.md). The CPU limit is raised because one
+  // step scans a whole dataset file (up to a few hundred MB) to find record boundaries.
+  "workflows": [{ "name": "haber-ingest", "binding": "INGEST", "class_name": "IngestWorkflow" }],
+  "limits": { "cpu_ms": 300000 },
   // Hourly leaderboard recompute. (Weekly D1 export is a TODO Phase 12 item.)
   "triggers": { "crons": ["0 * * * *"] },
   // Secrets (wrangler secret put): SESSION_SECRET, GITHUB_WEBHOOK_SECRET, ADMIN_TOKEN, EMAIL_HASH_SALT
@@ -25,6 +29,8 @@
       "routes": [{ "pattern": "staging.haber.science", "custom_domain": true }],
       "d1_databases": [{ "binding": "DB", "database_name": "haber-staging", "database_id": "b3d1a2aa-e4d9-49a4-868b-d32c2a7b4231", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts-staging" }],
+      "workflows": [{ "name": "haber-ingest-staging", "binding": "INGEST", "class_name": "IngestWorkflow" }],
+      "limits": { "cpu_ms": 300000 },
       "durable_objects": { "bindings": [{ "name": "CAMPAIGN", "class_name": "CampaignDO" }] },
       "queues": {
         "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events-staging" }],
@@ -36,6 +42,8 @@
       "routes": [{ "pattern": "haber.science", "custom_domain": true }],
       "d1_databases": [{ "binding": "DB", "database_name": "haber", "database_id": "087bea75-e29b-445a-ab8f-eb14631d99cf", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts" }],
+      "workflows": [{ "name": "haber-ingest", "binding": "INGEST", "class_name": "IngestWorkflow" }],
+      "limits": { "cpu_ms": 300000 },
       "durable_objects": { "bindings": [{ "name": "CAMPAIGN", "class_name": "CampaignDO" }] },
       "queues": {
         "producers": [{ "binding": "GH_EVENTS", "queue": "haber-gh-events" }],

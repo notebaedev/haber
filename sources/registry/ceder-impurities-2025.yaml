@@ -1,0 +1,19 @@
+# Blocked: no dataset licence is stated in the repository metadata. Parsing is implemented and
+# tested on synthetic fixtures; nothing from this source may be published until a licence is confirmed.
+id: ceder-impurities-2025
+title: Text-mined dataset of solid-state syntheses with impurity phases
+adapter: ceder_impurities
+identity:
+  dataset_doi: 10.6084/m9.figshare.30423274.v1
+  repository: figshare
+  record_id: "30423274"
+  version: 1
+access:
+  landing_url: https://figshare.com/articles/dataset/30423274
+  allowed_hosts: [api.figshare.com, ndownloader.figshare.com, 44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com]
+  file_selection: { extensions: [".json", ".json.gz"] }
+licensing: { status: restricted, declared_spdx: null, scope: dataset, note: Redistribution blocked until the dataset licence is confirmed. }
+limits: { max_download_bytes: 200000000, max_unpacked_bytes: 1500000000, max_records: 200000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks: { enabled: [audit, reconcile], campaigns: { audit: unit-audit, reconcile: conflict-reconcile } }
+advertised: { records: 80806, note: Taken from the file name. }

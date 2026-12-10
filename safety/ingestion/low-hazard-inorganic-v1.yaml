@@ -1,0 +1,22 @@
+# Scope rules for imported records. These sit on top of denylist.yaml, allowlist-h0h1.yaml and
+# policy.yaml, which are applied first and unchanged. A result of `eligible` means "inside the
+# scope of this campaign's task pool". It is not a safety certification.
+id: low-hazard-inorganic-v1
+version: 1
+max_hazard_class: 1
+# Routes named by the source. Anything not listed is `unknown`.
+routes:
+  eligible: [solid-state, precipitation, sol-gel, concrete-mixture, literature]
+  excluded: [hydrothermal, solvothermal]
+# Matched like denylist phrases: case/unicode folded with separators removed.
+procedure_terms:
+  hydrothermal_or_solvothermal: [hydrothermal, solvothermal, autoclave, teflon-lined, teflon lined]
+  high_pressure: [high pressure, high-pressure, hot isostatic, isostatic press, diamond anvil, multi-anvil, multianvil, " GPa", sealed ampoule, sealed tube]
+  reactive_alkali_metal: [lithium metal, sodium metal, potassium metal, rubidium metal, cesium metal, caesium metal, metallic lithium, metallic sodium, metallic potassium, li metal, na metal, k metal, molten sodium, molten lithium, n-butyllithium, butyllithium]
+  pharmaceutical_or_biological: [pharmaceutical, drug delivery, drug loading, antibacterial, antimicrobial, cytotoxic, in vivo, in vitro, cell culture, bacteria, doxorubicin, ibuprofen]
+  radioactive: [radioactive, radionuclide, nuclear fuel, nuclear waste, actinide]
+# A precursor that is one of these elements on its own means handling the reactive metal.
+# A salt or oxide containing the element is not affected.
+reactive_elemental_precursors: [Li, Na, K, Rb, Cs]
+# Atmospheres that take a procedure out of scope (exact match after folding).
+excluded_atmospheres: [h2, hydrogen, nh3, ammonia, "h2/ar", "ar/h2", "h2/n2", "n2/h2", forming gas, h2s, co, f2, cl2]

@@ -1,0 +1,14 @@
+# Blocked for the same reason as ceder-solid-state-2020.
+id: ceder-sol-gel-2020
+title: Text-mined sol-gel synthesis dataset (GitHub release)
+adapter: ceder_solution
+identity: { repository: github, repo: CederGroupHub/text-mined-synthesis_public }
+access:
+  landing_url: https://github.com/CederGroupHub/text-mined-synthesis_public
+  allowed_hosts: [api.github.com, raw.githubusercontent.com]
+  file_selection: { extensions: [".json", ".json.gz"] }
+licensing: { status: restricted, declared_spdx: null, scope: dataset, note: Blocked until a release-specific data licence is confirmed. }
+limits: { max_download_bytes: 500000000, max_unpacked_bytes: 1000000000, max_records: 100000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks: { enabled: [audit], campaigns: { audit: unit-audit } }
+adapter_options: { select_types: [sol-gel] }

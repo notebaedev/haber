@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$"
+    },
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "audit",
+        "extract_recipe",
+        "reconcile",
+        "retrodict"
+      ]
+    },
+    "campaign": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "hazard_class": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 0
+        },
+        {
+          "type": "number",
+          "const": 1
+        }
+      ]
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "input_mode": {
+      "type": "string",
+      "enum": [
+        "bundled",
+        "external_lookup"
+      ]
+    },
+    "source_text": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200000
+    },
+    "record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "string",
+          "const": "held_out"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answers",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "kind",
+    "campaign",
+    "title",
+    "hazard_class",
+    "difficulty",
+    "input_mode",
+    "source_text",
+    "record_ids",
+    "reasons"
+  ],
+  "additionalProperties": false
+}

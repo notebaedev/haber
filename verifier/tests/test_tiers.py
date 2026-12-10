@@ -235,3 +235,70 @@ def test_cli(repo, capsys):
     rel = repo.put(good_extract())
     assert main([rel, "--repo-root", str(repo.root), "--home", str(HOME), "--pr-author", "example-user", "--offline"]) == 0
     assert json.loads(capsys.readouterr().out)["verdict"] == "accepted"
+
+
+# --- tasks created through the admin interface live on the desk, not in the repo ---
+def api_doc():
+    d = good_extract()
+    d["task_id"] = "ox-api00001"
+    d["citations"] = [
+        {"source_ref": "https://haber.science/api/tasks/ox-api00001/source", "quote_span": "fired at 950 C for 8 h in air"},
+        {"source_ref": "https://haber.science/api/tasks/ox-api00001/source", "quote_span": "single-phase BaTiO3 by XRD"}]
+    return d
+
+
+def fake_desk(task=None, source="BaCO3 and TiO2 were fired at 950 C for 8 h in air, giving single-phase BaTiO3 by XRD."):
+    task = task or {"id": "ox-api00001", "campaign": "oxide-recipes", "kind": "extract_recipe", "status": "open", "hazard_class": 1,
+                    "input_ref": "https://haber.science/api/tasks/ox-api00001/source"}
+
+    def get(url):
+        assert url.startswith("https://haber.science/api/tasks/"), url
+        if url.endswith("/source"):
+            return (200, source.encode()) if source is not None else (404, b"")
+        return (200, json.dumps(task).encode()) if url.endswith("/" + task["id"]) else (404, b"")
+    return get
+
+
+def online(repo, doc):
+    from haber_verifier.verdict import verify_file
+    return valid_verdict(verify_file(repo.root, HOME, repo.put(doc), "example-user", offline=False))
+
+
+def test_desk_task_accepted(repo, monkeypatch):
+    monkeypatch.setattr(t2_citations, "_get", fake_desk())
+    v = online(repo, api_doc())
+    assert v["verdict"] == "accepted", v["messages"]
+
+
+def test_desk_task_quote_checked_against_desk_source(repo, monkeypatch):
+    monkeypatch.setattr(t2_citations, "_get", fake_desk(source="Something else entirely was written in this document."))
+    v = online(repo, api_doc())
+    assert v["verdict"] == "rejected" and "does not appear in the source" in " ".join(v["messages"])
+
+
+@pytest.mark.parametrize("change,needle", [
+    ({"status": "retired"}, "retired"),
+    ({"kind": "audit"}, "kind must be audit"),
+    ({"campaign": "unit-audit"}, "unknown task"),      # the desk says it belongs to another campaign
+    ({"id": "something-else"}, "unknown task"),
+])
+def test_desk_task_mismatches_rejected(repo, monkeypatch, change, needle):
+    task = {"id": "ox-api00001", "campaign": "oxide-recipes", "kind": "extract_recipe", "status": "open", "hazard_class": 1, "input_ref": "x", **change}
+    monkeypatch.setattr(t2_citations, "_get", lambda url: (200, json.dumps(task).encode()))
+    v = online(repo, api_doc())
+    assert v["verdict"] == "rejected" and needle in " ".join(v["messages"])
+
+
+def test_desk_unreachable_is_a_fault(repo, monkeypatch):
+    def boom(url):
+        raise t2_citations.NetworkFault("timeout")
+    monkeypatch.setattr(t2_citations, "_get", boom)
+    assert online(repo, api_doc())["verdict"] == "fault"
+
+
+def test_desk_is_not_consulted_offline_or_for_repo_tasks(repo, monkeypatch):
+    def never(url):
+        raise AssertionError("no network expected: " + url)
+    monkeypatch.setattr(t2_citations, "_get", never)
+    assert repo.verify(api_doc())["verdict"] == "rejected"          # offline: unknown task
+    assert online(repo, good_extract())["verdict"] == "accepted"    # repo task: answered from the manifest

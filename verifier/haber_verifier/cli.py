@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--home", default=os.environ.get("HABER_VERIFIER_HOME"),
                     help="trusted checkout providing schemas, safety lists, campaigns, tasks and datasets")
     ap.add_argument("--pr-author", default=None, help="GitHub login of the PR author")
-    ap.add_argument("--offline", action="store_true", help="do not contact doi.org / arxiv.org")
+    ap.add_argument("--offline", action="store_true", help="do not contact doi.org, arxiv.org or the haber desk")
     ap.add_argument("--out", default="-", help="where to write the verdict JSON (default stdout)")
     a = ap.parse_args(argv)
 

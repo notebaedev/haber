@@ -1,0 +1,12 @@
+id: precursor-retrodict
+title: Precursor retrodiction
+description: Propose the precursor set for a known target from a published benchmark. Answers are held out and scored later.
+group: C
+hazard_class: 0
+status: draft
+modes: [score]
+task_kinds: [retrodict]
+verification_tiers: [S, 0, 4]
+dossier: { access: none }
+lease: { max_per_task: 3 }
+instructions: Propose precursors for the target at inputRef. The benchmark comes from published literature, so say if you recognise the paper. Do not search for the answer.

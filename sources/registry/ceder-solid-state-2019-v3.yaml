@@ -1,0 +1,23 @@
+# First onboarding candidate. Figshare's API reports no licence for this record (checked 2026-12-09),
+# so a reviewer must record evidence by hand before it can be approved.
+id: ceder-solid-state-2019-v3
+title: Text-mined dataset of inorganic materials synthesis recipes
+adapter: ceder_solid_state
+identity:
+  paper_doi: 10.1038/s41597-019-0224-1
+  dataset_doi: 10.6084/m9.figshare.9722159.v3
+  repository: figshare
+  record_id: "9722159"
+  version: 3
+access:
+  landing_url: https://figshare.com/articles/dataset/solid-state_dataset_2019-06-27_upd_json/9722159/3
+  allowed_hosts: [api.figshare.com, ndownloader.figshare.com, 44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com]
+  file_selection: { extensions: [".json", ".json.gz"] }
+licensing: { status: pending_review, declared_spdx: CC-BY-4.0, scope: dataset }
+limits: { max_download_bytes: 500000000, max_unpacked_bytes: 1000000000, max_records: 100000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks:
+  enabled: [audit, extract_recipe, reconcile]
+  campaigns: { audit: unit-audit, extract_recipe: oxide-recipes, reconcile: conflict-reconcile }
+  max_candidates_per_kind: 2000
+advertised: { records: 19488, note: Count stated in the data descriptor; later uploads differ. }

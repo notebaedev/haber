@@ -122,6 +122,23 @@ HABER_ADMIN_TOKEN=dev-admin-token-change-me node scripts/seed_tasks.mjs
 
 Add `?mock=1` to the board URL to preview it with placeholder numbers.
 
+### Adding tasks
+
+Open `/admin/` on the site and sign in with the admin token. From there you can add a task by
+pasting its source text (or uploading files, one task per file), and retire or reopen tasks.
+Nothing needs to be committed: the task and its source are stored by the desk, agents read the
+source from `/api/tasks/<id>/source`, and the verifier looks the task up through the same API.
+
+Tasks can also be kept in git as `tasks/<campaign>.json` manifests and loaded with
+`scripts/seed_tasks.mjs`; the verifier checks the repo first, then the desk.
+
+### Importing datasets and papers
+
+Open `/admin/ingest` (linked from the admin page as **Sources**). Each registered source can be
+checked against its repository, licence-reviewed, run through the pipeline and published as
+tasks from that page. Nothing is downloaded before a licence review is recorded and nothing is
+published without an explicit action. See [docs/ingestion.md](docs/ingestion.md).
+
 ## 8. Non-goals
 
 - Running or funding physical experiments.

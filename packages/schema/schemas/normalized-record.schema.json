@@ -1,0 +1,1144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^r-[a-f0-9]{20}$"
+    },
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "source_release_id": {
+      "type": "string"
+    },
+    "source_artifact_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_pointer": {
+      "type": "string"
+    },
+    "source_native_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paper_doi": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "recipe",
+        "mixture",
+        "phase_outcome",
+        "benchmark_example",
+        "paper"
+      ]
+    },
+    "synthesis_type": {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "route": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw",
+        "route"
+      ],
+      "additionalProperties": false
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "string"
+          },
+          "formula": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formula_status": {
+            "type": "string",
+            "enum": [
+              "parsed",
+              "variable",
+              "unparsed",
+              "absent"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "phase_identity": {
+            "type": "string",
+            "enum": [
+              "source_reported",
+              "unresolved"
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structure_mapping": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "database": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "database",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "stoichiometric_coefficient",
+                      "batch_mass",
+                      "concentration",
+                      "mixture_fraction",
+                      "temperature",
+                      "time",
+                      "property",
+                      "other"
+                    ]
+                  },
+                  "raw_value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "raw_unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "normalized_value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "comparator": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "<",
+                          "<=",
+                          ">",
+                          ">=",
+                          "~"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uncertainty": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "normalization_status": {
+                    "type": "string",
+                    "enum": [
+                      "normalized",
+                      "unresolved",
+                      "absent"
+                    ]
+                  },
+                  "source_pointer": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "type": "string",
+                    "enum": [
+                      "reported",
+                      "calculated",
+                      "source_generated"
+                    ]
+                  }
+                },
+                "required": [
+                  "role",
+                  "raw_value",
+                  "raw_unit",
+                  "normalized_value",
+                  "normalized_unit",
+                  "normalization_status",
+                  "source_pointer"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw",
+          "formula",
+          "formula_status",
+          "elements",
+          "phase_identity",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "precursors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "string"
+          },
+          "formula": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formula_status": {
+            "type": "string",
+            "enum": [
+              "parsed",
+              "variable",
+              "unparsed",
+              "absent"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "phase_identity": {
+            "type": "string",
+            "enum": [
+              "source_reported",
+              "unresolved"
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structure_mapping": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "database": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "database",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "stoichiometric_coefficient",
+                      "batch_mass",
+                      "concentration",
+                      "mixture_fraction",
+                      "temperature",
+                      "time",
+                      "property",
+                      "other"
+                    ]
+                  },
+                  "raw_value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "raw_unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "normalized_value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "comparator": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "<",
+                          "<=",
+                          ">",
+                          ">=",
+                          "~"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uncertainty": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "normalized_unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "normalization_status": {
+                    "type": "string",
+                    "enum": [
+                      "normalized",
+                      "unresolved",
+                      "absent"
+                    ]
+                  },
+                  "source_pointer": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "type": "string",
+                    "enum": [
+                      "reported",
+                      "calculated",
+                      "source_generated"
+                    ]
+                  }
+                },
+                "required": [
+                  "role",
+                  "raw_value",
+                  "raw_unit",
+                  "normalized_value",
+                  "normalized_unit",
+                  "normalization_status",
+                  "source_pointer"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw",
+          "formula",
+          "formula_status",
+          "elements",
+          "phase_identity",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "stoichiometric_coefficient",
+              "batch_mass",
+              "concentration",
+              "mixture_fraction",
+              "temperature",
+              "time",
+              "property",
+              "other"
+            ]
+          },
+          "raw_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normalized_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "comparator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "<",
+                  "<=",
+                  ">",
+                  ">=",
+                  "~"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normalization_status": {
+            "type": "string",
+            "enum": [
+              "normalized",
+              "unresolved",
+              "absent"
+            ]
+          },
+          "source_pointer": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "calculated",
+              "source_generated"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "raw_value",
+          "raw_unit",
+          "normalized_value",
+          "normalized_unit",
+          "normalization_status",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "start",
+              "mix",
+              "heat",
+              "dry",
+              "shape",
+              "quench",
+              "cool",
+              "wash",
+              "filter",
+              "age",
+              "other"
+            ]
+          },
+          "raw_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "stoichiometric_coefficient",
+                    "batch_mass",
+                    "concentration",
+                    "mixture_fraction",
+                    "temperature",
+                    "time",
+                    "property",
+                    "other"
+                  ]
+                },
+                "raw_value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "raw_unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "normalized_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "normalized_min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "normalized_max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "comparator": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "<",
+                        "<=",
+                        ">",
+                        ">=",
+                        "~"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uncertainty": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "normalized_unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "normalization_status": {
+                  "type": "string",
+                  "enum": [
+                    "normalized",
+                    "unresolved",
+                    "absent"
+                  ]
+                },
+                "source_pointer": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "reported",
+                    "calculated",
+                    "source_generated"
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "raw_value",
+                "raw_unit",
+                "normalized_value",
+                "normalized_unit",
+                "normalization_status",
+                "source_pointer"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "atmosphere": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "type",
+          "raw_type",
+          "conditions",
+          "atmosphere",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "operation_order": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "ambiguous",
+        "absent"
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "stoichiometric_coefficient",
+              "batch_mass",
+              "concentration",
+              "mixture_fraction",
+              "temperature",
+              "time",
+              "property",
+              "other"
+            ]
+          },
+          "raw_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normalized_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "comparator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "<",
+                  "<=",
+                  ">",
+                  ">=",
+                  "~"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normalized_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normalization_status": {
+            "type": "string",
+            "enum": [
+              "normalized",
+              "unresolved",
+              "absent"
+            ]
+          },
+          "source_pointer": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "calculated",
+              "source_generated"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "raw_value",
+          "raw_unit",
+          "normalized_value",
+          "normalized_unit",
+          "normalization_status",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "explicit_purity_report",
+            "reported_impurity",
+            "reported_unreacted_precursor",
+            "reported_failure",
+            "not_reported",
+            "ambiguous"
+          ]
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "impurities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "reaction",
+            "paper"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "phases",
+        "impurities"
+      ],
+      "additionalProperties": false
+    },
+    "equations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "source_generated",
+              "reported"
+            ]
+          },
+          "source_pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw",
+          "origin",
+          "source_pointer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doi": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "doi"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "licence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "spdx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "approval_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "spdx",
+          "scope",
+          "approval_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string"
+          },
+          "adapter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "artifact",
+          "artifact_sha256",
+          "pointer",
+          "adapter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "screening": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "excluded",
+            "needs_review"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "policy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reasons",
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "relations": {
+      "type": "object",
+      "properties": {
+        "duplicate_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duplicate_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "duplicate_group",
+        "duplicate_of",
+        "relationships"
+      ],
+      "additionalProperties": false
+    },
+    "benchmark": {
+      "type": "object",
+      "properties": {
+        "split": {
+          "type": "string"
+        },
+        "original_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "split",
+        "original_id"
+      ],
+      "additionalProperties": false
+    },
+    "extra": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "source_release_id",
+    "source_artifact_sha256",
+    "source_pointer",
+    "source_native_id",
+    "paper_doi",
+    "kind",
+    "synthesis_type",
+    "targets",
+    "precursors",
+    "quantities",
+    "operations",
+    "operation_order",
+    "conditions",
+    "outcomes",
+    "equations",
+    "citations",
+    "licence_refs",
+    "provenance",
+    "quality_flags"
+  ],
+  "additionalProperties": false
+}

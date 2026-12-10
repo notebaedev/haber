@@ -5,9 +5,11 @@ import { recomputeLeaderboard } from "./lib/db";
 import { consume } from "./queue/consumer";
 import { desk } from "./routes/desk";
 import { hooks } from "./routes/hooks";
+import { ingest } from "./routes/ingest";
 import { pub } from "./routes/public";
 
 export { CampaignDO } from "./do/CampaignDO";
+export { IngestWorkflow } from "./ingest/workflow";
 
 const app = new Hono<AppEnv>().basePath("/api");
 
@@ -25,7 +27,7 @@ app.use("*", async (c, next) => {
 const tooLarge = (c: Context) => c.json({ error: "body_too_large" }, 413);
 app.use("/desk/note", bodyLimit({ maxSize: 2 * 1024, onError: tooLarge }));
 app.use("/webhooks/*", bodyLimit({ maxSize: 64 * 1024, onError: tooLarge }));
-app.use("/admin/*", bodyLimit({ maxSize: 512 * 1024, onError: tooLarge }));
+app.use("/admin/*", bodyLimit({ maxSize: 1024 * 1024, onError: tooLarge }));
 app.use("*", async (c, next) => {
   const p = c.req.path;
   if (p.startsWith("/api/webhooks/") || p.startsWith("/api/admin/")) return next();
@@ -35,6 +37,7 @@ app.use("*", async (c, next) => {
 app.route("/", desk);
 app.route("/", pub);
 app.route("/", hooks);
+app.route("/", ingest);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 app.onError((e, c) => {

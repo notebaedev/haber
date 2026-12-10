@@ -5,3 +5,5 @@
 /verifier/haber_verifier/safety.py  @notebaedev
 /.github/                   @notebaedev
 /site/join.txt              @notebaedev
+# Which sources may be imported, and under what limits.
+/sources/                   @notebaedev

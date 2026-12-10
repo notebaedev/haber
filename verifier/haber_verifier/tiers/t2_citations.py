@@ -28,7 +28,7 @@ def _get(url: str) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": "haber-verifier"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:  # noqa: S310 - https, allowlisted host
-            return r.status, r.read(200_000)
+            return r.status, r.read(1_000_000)
     except urllib.error.HTTPError as e:
         if e.code in (400, 404):
             return e.code, b""
@@ -82,7 +82,7 @@ def run(ctx: Context) -> TierResult:
                 msgs.append(f"prior_work[{i}] needs a DOI or arXiv id")
 
     task = ctx.task(doc["campaign"], doc["task_id"])
-    source = ctx.source_text(task["input_ref"]) if task else None
+    source = ctx.source_text(task) if task else None
     quotes = [(i, c["quote_span"]) for i, c in enumerate(doc.get("citations", [])) if c.get("quote_span")]
     if doc["kind"] in QUOTE_KINDS:
         if len(quotes) < MIN_QUOTES:

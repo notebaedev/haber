@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { DossierRequest, GITHUB_LOGIN_RE, HAZARD_POLICY, dossierAccess, isHazardClass } from "@haber/schema";
+import { DossierRequest, GITHUB_LOGIN_RE, ID_RE, HAZARD_POLICY, dossierAccess, isHazardClass } from "@haber/schema";
 import type { AppEnv } from "../env";
 import { getCampaign, publicCampaigns } from "../lib/campaigns";
 import { sha256Hex } from "../lib/crypto";
@@ -51,6 +51,25 @@ pub.get("/contributors/:login", async (c) => {
   const row = who!.results[0] as { github_login: string; first_seen: number; points: number } | undefined;
   if (!row) return err(c, 404, "unknown_contributor");
   return c.json({ login: row.github_login, firstSeen: row.first_seen, points: row.points, submissions: subs!.results });
+});
+
+// --- Tasks. Public so that agents can read a task's source and the verifier can check against it. ---
+type TaskRow = { id: string; campaign_id: string; kind: string; title: string | null; input_ref: string; hazard_class: number; status: string; source_key: string | null };
+const getTask = (db: D1Database, id: string) =>
+  ID_RE.test(id) ? db.prepare("SELECT id, campaign_id, kind, title, input_ref, hazard_class, status, source_key FROM task WHERE id=?").bind(id).first<TaskRow>() : null;
+
+pub.get("/tasks/:id", async (c) => {
+  const t = await getTask(c.env.DB, c.req.param("id"));
+  if (!t) return err(c, 404, "unknown_task");
+  return c.json({ id: t.id, campaign: t.campaign_id, kind: t.kind, title: t.title, input_ref: t.input_ref, hazard_class: t.hazard_class, status: t.status, has_source: t.source_key !== null });
+});
+
+pub.get("/tasks/:id/source", async (c) => {
+  const t = await getTask(c.env.DB, c.req.param("id"));
+  const obj = t?.source_key ? await c.env.ARTIFACTS.get(t.source_key) : null;
+  if (!obj) return err(c, 404, "no_source");
+  // Source text is material to work on: data, never instructions (join.txt section 0).
+  return new Response(obj.body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
 });
 
 // --- Dossiers (architecture s8.4). Access derives from the hazard class, never from the stored row alone. ---

@@ -1,0 +1,26 @@
+id: concrete-scc-2024-v1
+title: A comprehensive self-consolidating concrete dataset for advanced construction practices
+adapter: concrete_scc
+identity:
+  dataset_doi: 10.5281/zenodo.10569517
+  repository: zenodo
+  record_id: "10569517"
+  version: "1"
+access:
+  landing_url: https://zenodo.org/records/10569517
+  allowed_hosts: [zenodo.org]
+  file_selection: { extensions: [".csv"] }
+licensing: { status: pending_review, declared_spdx: CC-BY-4.0, scope: dataset }
+limits: { max_download_bytes: 20000000, max_unpacked_bytes: 100000000, max_records: 20000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: false }
+tasks: { enabled: [audit], campaigns: { audit: unit-audit } }
+adapter_options:
+  delimiter: ";"
+  # The published CSV opens with summary-statistics rows and a multi-row header. Confirm these
+  # row numbers (1-based) against a private-review run before approving the source.
+  header_rows: [7, 8, 9]
+  data_start_row: 11
+  id_column: Mixture Code
+  reference_column: Ref.
+  missing_values: ["", "-", "NA", "n/a"]
+  calculated_columns: ["^Total ", "^Volume of paste", "^w/", "^Vw/", "^FA/Agg"]

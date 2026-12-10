@@ -1,0 +1,15 @@
+# Curated full-text manifest. Add an article here only after checking its own licence statement;
+# each article is approved individually in the admin console. The journal name proves nothing.
+id: ijces-papers
+title: Individually selected IJCES articles
+adapter: papers
+identity: { repository: manifest }
+access:
+  landing_url: https://www.ijces.net/
+  allowed_hosts: [www.ijces.net]
+  file_selection: {}
+  articles: []
+licensing: { status: pending_review, declared_spdx: null, scope: article }
+limits: { max_download_bytes: 20000000, max_unpacked_bytes: 20000000, max_records: 500 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks: { enabled: [extract_recipe], campaigns: { extract_recipe: oxide-recipes } }

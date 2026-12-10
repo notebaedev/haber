@@ -1,0 +1,14 @@
+# Blocked: the repository's licence file covers code; no release-specific data licence is confirmed.
+# No commit is pinned, so discovery reports the source and nothing can be fetched.
+id: ceder-solid-state-2020
+title: Expanded text-mined solid-state synthesis dataset (GitHub release)
+adapter: ceder_solid_state
+identity: { repository: github, repo: CederGroupHub/text-mined-synthesis_public }
+access:
+  landing_url: https://github.com/CederGroupHub/text-mined-synthesis_public
+  allowed_hosts: [api.github.com, raw.githubusercontent.com]
+  file_selection: { extensions: [".json", ".json.gz"] }
+licensing: { status: restricted, declared_spdx: null, scope: dataset, note: Blocked until a release-specific data licence is confirmed. }
+limits: { max_download_bytes: 500000000, max_unpacked_bytes: 1000000000, max_records: 100000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks: { enabled: [audit], campaigns: { audit: unit-audit } }

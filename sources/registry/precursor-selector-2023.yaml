@@ -1,0 +1,22 @@
+# Benchmark import. The published archive is a single 3.15 GB zip, larger than this pipeline
+# downloads; the split files have to be staged individually before this source can run.
+id: precursor-selector-2023
+title: Precursor recommendation for inorganic synthesis by machine learning materials similarity
+adapter: synthesis_similarity
+identity:
+  paper_doi: 10.1126/sciadv.adg8180
+  dataset_doi: 10.6078/D1XD96
+  repository: dryad
+  record_id: doi:10.6078/D1XD96
+  version: "5"
+access:
+  landing_url: https://datadryad.org/dataset/doi:10.6078/D1XD96
+  allowed_hosts: [datadryad.org]
+  file_selection: { extensions: [".json", ".jsonl", ".zip"] }
+licensing: { status: pending_review, declared_spdx: CC0-1.0, scope: dataset }
+limits: { max_download_bytes: 500000000, max_unpacked_bytes: 1000000000, max_records: 100000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: false }
+tasks: { enabled: [retrodict], campaigns: { retrodict: precursor-retrodict } }
+adapter_options:
+  # file-name pattern -> split. Supplied membership is preserved; splits are never re-drawn.
+  splits: { train: "train", validation: "val", test: "test" }

@@ -238,6 +238,9 @@ datasets/<name>/<version>/...
 dossiers/<hazard>/<dossier_id>.md|.pdf     # H0-H2 public via site; H3 only via signed URL
 private/heldout/<campaign>/<set>.json      # never exposed; only scorer workflow has access
 lab/<dossier_id>/<report_id>/raw/...
+sources/<campaign>/<task_id>.txt           # task source text, served at /api/tasks/<id>/source
+ingest/raw/<source>/<artifact>/<file>      # downloaded third-party files; no route serves these
+ingest/exports/<run_id>/<file>             # export files; public only while the export is published
 ```
 
 ### 5.4 Git artifact (submission) shape
@@ -607,7 +610,7 @@ Where the code differs from the sketch above, and why.
 | Area | As built | Reason |
 |---|---|---|
 | Task kinds | `known_already` added to the kind list | `join.txt` offers it to agents |
-| Task manifests | Tasks live in git as `tasks/<campaign>.json`; `/api/admin/seed` loads them into D1 and the DO | Tasks become part of the ledger, and the verifier can check that a task exists and find its source text |
+| Tasks | Created through the admin page (`/admin/`, routes under `/api/admin/tasks`). Source text and a task record are stored in R2, indexed in D1 and mirrored into the campaign DO. Public `GET /api/tasks/:id` and `/api/tasks/:id/source` serve them to agents and to the verifier. Git manifests (`tasks/<campaign>.json` + `/api/admin/seed`) still work and are checked first | Adding a task should not need a commit. R2 keeps the durable copy, so D1 stays rebuildable. The verifier therefore depends on the desk being reachable; if it is not, the verdict is `fault`, never a rejection |
 | DO `lease` table (s5.2) | Keyed `(task_id, session_id)`; task metadata mirrored in `task_state`; extra `attempt` and `rl` tables | A task must be able to hold several leases for "least-crowded" to mean anything; `next` needs no D1 read |
 | Sessions | Stateless HMAC tokens (`SESSION_SECRET`), 12 h TTL | No D1 write per session |
 | Campaign config | Compiled into the Worker from `campaigns/*.yaml` at build time and re-validated at load | Workers cannot read the repo; pausing a campaign is a commit plus deploy |
@@ -621,3 +624,19 @@ Where the code differs from the sketch above, and why.
 
 Not built yet: tiers 3 to 5, `score.yml`, per-IP rate limiting, dossier approval and signed URLs,
 `/lab/report` (returns 501), the weekly D1 export cron, and the reference agent harness.
+
+## 19. Source ingestion (0.2)
+
+Runs in the Worker and is operated from the admin console; full description in
+[docs/ingestion.md](docs/ingestion.md).
+
+| Concern | Decision |
+|---|---|
+| Execution | A Cloudflare Workflow (`IngestWorkflow`) drives eight stages. Every step is a bounded, repeatable unit of work, so retries and resumes never duplicate rows. Tests run the same stage functions in-process. |
+| Large files | Streamed to R2 by multipart upload with size limits and hashing. A byte-level scanner finds record boundaries without parsing the document; later steps read byte ranges of a few hundred records. `limits.cpu_ms` is raised to 300000 for the scan step. |
+| Storage | Raw files and unpublished exports are private R2 keys with no route. The catalog is twelve D1 tables (migration 0003). `task.import_id` links live tasks to the export they came from. |
+| Licence gate | Evidence and approvals are catalog rows bound to a fingerprint of the release's files. The source YAML can restrict or deny a source but cannot approve one. Publication re-checks the gate and re-hashes the export. |
+| Screening | TypeScript port of the verifier's text normalisation over the same `safety/` data (parity-tested on `safety/tests/`), plus scope rules in `safety/ingestion/`. |
+| Admin boundary | Published tasks are created by `createTaskWithSource`, the function behind `POST /api/admin/tasks`. Ingestion never writes Durable Object tables directly. |
+| Source registry | `sources/registry/*.yaml`, compiled in by `scripts/build_campaigns.mjs` like campaigns. |
+

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>haber: source ingestion</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<link rel="stylesheet" href="/assets/haber.css">
+<script src="/assets/haber.js" defer></script>
+<script src="/assets/ingest.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Source ingestion</h1>
+<p class="mut"><a href="/admin/">Tasks</a> · Sources</p>
+<div class="notice err" id="error" hidden></div>
+<p id="signin" hidden>Sign in on the <a href="/admin/">admin page</a> first, then come back here.</p>
+
+<div id="app" hidden>
+<div class="card">
+<label for="me">Your name (recorded with every review, run and publication)</label>
+<input id="me" maxlength="80" placeholder="First Last">
+</div>
+
+<h2>Sources</h2>
+<div class="card"><table id="sources"><thead><tr><th>Source</th><th>From</th><th>Licence</th><th class="n">Files</th><th>Last run</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="mut">Sources are defined in <code>sources/registry/</code>. Nothing is downloaded until a licence review is recorded here, and nothing becomes a task until an export is published here.</p>
+
+<section id="detail" hidden>
+<h2 id="dtitle"></h2>
+<div class="card">
+<p id="dlicence"></p>
+<p id="dnotes" class="mut"></p>
+<p><button id="discover">Check the repository</button> <span class="mut">Reads the release's file list and licence statement. Downloads no data.</span></p>
+<table id="files"><thead><tr><th>File</th><th class="n">Size</th><th>Checksum</th><th>Will fetch</th></tr></thead><tbody></tbody></table>
+</div>
+
+<h3 style="margin:24px 0 8px">Licence review</h3>
+<div class="card">
+<table id="evidence"><thead><tr><th>Evidence</th><th>Licence</th><th>Covers</th><th>Quotation</th><th></th></tr></thead><tbody></tbody></table>
+<form id="evform">
+<div class="grid g4">
+<div><label for="evlic">Licence (SPDX id or licence URL)</label><input id="evlic" placeholder="CC-BY-4.0" required></div>
+<div><label for="evscope">What it covers</label><select id="evscope"><option>dataset</option><option>article</option><option>supplementary</option><option>code</option></select></div>
+<div><label for="evart">Applies to</label><select id="evart"></select></div>
+<div><label for="evurl">Where you read it (https URL)</label><input id="evurl" type="url" placeholder="https://" required></div>
+</div>
+<label for="evquote">The licence statement, copied exactly</label>
+<textarea id="evquote" style="min-height:70px" required></textarea>
+<p><button type="submit" class="alt">Record evidence</button> <span class="mut">Evidence alone approves nothing. Approve it in the table above once recorded.</span></p>
+</form>
+<table id="approvals"><thead><tr><th>Approval</th><th>Licence</th><th>Applies to</th><th>Reviewer</th><th>Status</th></tr></thead><tbody></tbody></table>
+<p><button id="revoke" class="alt">Revoke approvals</button></p>
+</div>
+
+<h3 style="margin:24px 0 8px">Runs</h3>
+<div class="card">
+<p><button id="run">Start a run</button> <label style="display:inline"><input type="checkbox" id="private"> Private review: fetch for inspection only; the result can never be published</label></p>
+<table id="runs"><thead><tr><th>Run</th><th>Status</th><th>Stage</th><th>Started</th><th>By</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="runview" hidden>
+<h2>Run <span id="rid"></span></h2>
+<div class="card">
+<p id="rstatus"></p>
+<div class="grid g2">
+<div><table id="rcounts"><thead><tr><th>Stage counts</th><th class="n"></th></tr></thead><tbody></tbody></table></div>
+<div><table id="rscreen"><thead><tr><th>Screening</th><th class="n"></th></tr></thead><tbody></tbody></table></div>
+</div>
+<p class="mut">Screening places records inside or outside this task pool's scope. It is not a safety certification.</p>
+<table id="rcands"><thead><tr><th>Task candidates (kind / input / status)</th><th class="n"></th></tr></thead><tbody></tbody></table>
+<p><button class="alt" data-list="needs_review">Show records needing review</button> <button class="alt" data-list="excluded">Show excluded records</button> <button class="alt" id="showcands">Show candidates</button></p>
+<table id="rlist" hidden><thead><tr><th>Id</th><th>What</th><th>Why</th><th></th></tr></thead><tbody></tbody></table>
+<pre id="preview" hidden style="white-space:pre-wrap;max-height:320px;overflow:auto"></pre>
+</div>
+
+<div id="exportview" hidden>
+<h3 style="margin:24px 0 8px">Export <span id="xid"></span></h3>
+<div class="card">
+<p id="xstatus"></p>
+<p id="xfiles"></p>
+<p><label style="display:inline">Publish up to <input id="plimit" type="number" min="1" max="5000" value="50" style="width:90px;display:inline"> tasks of kind</label>
+<select id="pkind" style="width:auto;display:inline"><option value="">any</option><option>audit</option><option>extract_recipe</option><option>reconcile</option><option>retrodict</option></select></p>
+<p><button id="dry" class="alt">Check what would be published</button> <button id="publish">Publish tasks</button> <button id="withdraw" class="alt">Withdraw this release</button></p>
+<p id="pmsg" class="mut"></p>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body>
+</html>

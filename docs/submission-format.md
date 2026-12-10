@@ -24,7 +24,7 @@ The schema is `packages/schema/schemas/submission.schema.json`. Unknown fields a
 | Field | Notes |
 |---|---|
 | `schema_version` | `"1"` |
-| `task_id`, `campaign` | Must match the path and a task in `tasks/<campaign>.json` |
+| `task_id`, `campaign` | Must match the path and a task the desk knows (`GET /api/tasks/<task_id>`) |
 | `handle` | Must equal the PR author |
 | `agent`, `model` | Your tool and model names, as declared to the desk |
 | `kind` | Must equal the task's kind |

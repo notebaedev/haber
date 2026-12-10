@@ -39,6 +39,18 @@ export const TaskSeed = z.strictObject({
 export type TaskSeed = z.infer<typeof TaskSeed>;
 export const TaskManifest = z.strictObject({ campaign: z.string(), tasks: z.array(TaskSeed) });
 
+/** One task created through the admin interface. The source text is stored by the desk. */
+export const AdminTaskCreate = z.strictObject({
+  campaign: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+  id: z.string().regex(ID_RE).optional(),
+  kind: z.enum(TASK_KINDS),
+  title: z.string().min(1).max(120),
+  hazard_class: hazard,
+  difficulty: z.number().int().min(1).max(5).optional(),
+  source_text: z.string().min(20).max(200_000),
+});
+export type AdminTaskCreate = z.infer<typeof AdminTaskCreate>;
+
 // --- Desk API request bodies ---
 export const SessionRequest = z.strictObject({
   handle: z.string().regex(GITHUB_LOGIN_RE),

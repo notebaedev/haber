@@ -46,6 +46,8 @@ def run(ctx: Context) -> TierResult:
         msgs.append("campaign is not open")
     elif task is None:
         msgs.append("unknown task for this campaign")
+    elif task.get("status") == "retired":
+        msgs.append("this task has been retired")
     else:
         if task["kind"] != doc["kind"]:
             msgs.append(f"kind must be {task['kind']} for this task")

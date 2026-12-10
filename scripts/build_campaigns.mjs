@@ -18,3 +18,17 @@ for (const f of readdirSync(join(root, "campaigns")).filter((f) => f.endsWith(".
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "campaigns.json"), JSON.stringify(campaigns, null, 1) + "\n");
 console.log(`wrote ${campaigns.length} campaigns to worker/src/generated/campaigns.json`);
+
+// --- Ingestion: source registry, shared safety policy and JSON Schema copies of the contracts. ---
+const sources = [];
+for (const f of readdirSync(join(root, "sources/registry")).filter((f) => f.endsWith(".yaml")).sort()) {
+  const cfg = YAML.parse(readFileSync(join(root, "sources/registry", f), "utf8"));
+  if (cfg.id !== f.replace(/\.yaml$/, "")) throw new Error(`${f}: id must equal the file name`);
+  sources.push(cfg);
+}
+writeFileSync(join(out, "sources.json"), JSON.stringify(sources, null, 1) + "\n");
+const y = (p) => YAML.parse(readFileSync(join(root, "safety", p), "utf8"));
+const scopes = readdirSync(join(root, "safety/ingestion")).filter((f) => f.endsWith(".yaml")).sort().map((f) => y(`ingestion/${f}`));
+writeFileSync(join(out, "safety.json"), JSON.stringify(
+  { denylist: y("denylist.yaml"), allowlist: y("allowlist-h0h1.yaml"), policy: y("policy.yaml"), scopes }, null, 1) + "\n");
+console.log(`wrote ${sources.length} sources and ${scopes.length} screening policies`);

@@ -1,0 +1,23 @@
+# Precipitation records only. Hydrothermal records are excluded before any task is generated.
+id: ceder-solution-2022-v4
+title: Dataset of solution-based inorganic materials synthesis procedures extracted from the scientific literature
+adapter: ceder_solution
+identity:
+  paper_doi: 10.1038/s41597-022-01317-2
+  dataset_doi: 10.6084/m9.figshare.16583387.v4
+  repository: figshare
+  record_id: "16583387"
+  version: 4
+access:
+  landing_url: https://figshare.com/articles/dataset/16583387/4
+  allowed_hosts: [api.figshare.com, ndownloader.figshare.com, 44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com]
+  file_selection: { extensions: [".json", ".json.gz"] }
+licensing: { status: pending_review, declared_spdx: CC-BY-4.0, scope: dataset }
+limits: { max_download_bytes: 500000000, max_unpacked_bytes: 1000000000, max_records: 100000 }
+screening: { policy: low-hazard-inorganic-v1, reject_unknown_route: true }
+tasks:
+  enabled: [audit, extract_recipe]
+  campaigns: { audit: unit-audit, extract_recipe: oxide-recipes }
+  max_candidates_per_kind: 2000
+advertised: { records: 35675 }
+adapter_options: { select_types: [precipitation] }

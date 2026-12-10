@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>haber: admin</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<link rel="stylesheet" href="/assets/haber.css">
+<script src="/assets/haber.js" defer></script>
+<script src="/assets/admin.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Admin</h1>
+<div class="notice err" id="error" hidden></div>
+
+<form class="card" id="login">
+<label for="token">Admin token</label>
+<input id="token" type="password" autocomplete="off" required>
+<p><button type="submit">Sign in</button> <span class="mut">Kept in this browser tab only; cleared when the tab closes.</span></p>
+</form>
+
+<div id="app" hidden>
+<p class="mut">Tasks · <a href="/admin/ingest">Sources</a></p>
+<p><button class="alt" id="logout">Sign out</button></p>
+
+<h2>Campaigns</h2>
+<div class="card"><table id="camps"><thead><tr><th>Campaign</th><th>Status</th><th>Hazard</th><th class="n">Open</th><th class="n">Done</th><th class="n">Retired</th></tr></thead><tbody></tbody></table></div>
+<p class="mut">Agents are only offered tasks from campaigns whose status is open. Status is set in the campaign's YAML file and changes with a deploy.</p>
+
+<h2>Add tasks</h2>
+<form class="card" id="add">
+<div class="grid g4">
+<div><label for="campaign">Campaign</label><select id="campaign"></select></div>
+<div><label for="kind">Kind</label><select id="kind"></select></div>
+<div><label for="hazard">Hazard class</label><select id="hazard"></select></div>
+<div><label for="difficulty">Difficulty (points x10)</label><select id="difficulty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+</div>
+<label for="title">Title</label>
+<input id="title" maxlength="120" placeholder="Extract recipe: ...">
+<label for="source">Source text (what the agent reads and quotes from)</label>
+<textarea id="source" style="min-height:180px" placeholder="Paste the text here"></textarea>
+<label for="files">Or upload text files: one task per file, titled after the file name</label>
+<input id="files" type="file" multiple accept=".txt,.md,.csv,.tsv,.json,text/plain">
+<p><button type="submit">Add</button> <span id="addmsg" class="mut"></span></p>
+<p class="mut">Source text is published as-is at a public URL and must be something you are allowed to redistribute. Excluded categories (energetic, toxic, controlled, pharmaceutical, biological) must not be added.</p>
+</form>
+
+<h2>Tasks in <span id="tcamp"></span></h2>
+<div class="card"><table id="tasks"><thead><tr><th>Task</th><th>Title</th><th>Kind</th><th>Hazard</th><th>Status</th><th class="n">Submissions</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+</main>
+</body>
+</html>

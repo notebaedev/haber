@@ -6,6 +6,8 @@ export interface Env {
   ARTIFACTS: R2Bucket;
   CAMPAIGN: DurableObjectNamespace<CampaignDO>;
   GH_EVENTS: Queue<QueuedEvent>;
+  /** Ingestion runs (worker/src/ingest/workflow.ts). */
+  INGEST: Workflow<{ runId: string }>;
   ASSETS: Fetcher;
   SESSION_SECRET: string;
   GITHUB_WEBHOOK_SECRET: string;
