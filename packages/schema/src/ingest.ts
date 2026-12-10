@@ -197,3 +197,26 @@ export const ImportManifest = z.object({
   outputs: z.record(z.string(), z.object({ sha256: sha, bytes: z.number() })),
 });
 export type ImportManifest = z.infer<typeof ImportManifest>;
+
+// --- Paper feeds: a standing search for newly published open-access articles. ---
+/** Licences a feed may accept. Both allow redistribution of the text with attribution. */
+export const FEED_LICENCES = ["CC-BY-4.0", "CC-BY-3.0", "CC0-1.0"] as const;
+export const PaperFeed = z.strictObject({
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+  title: z.string().min(1).max(120),
+  provider: z.literal("europepmc"),
+  /** Search terms in the provider's query language. Open-access, full-text, licence and date filters are added by the desk. */
+  query: z.string().min(3).max(1000),
+  licences: z.array(z.enum(FEED_LICENCES)).min(1),
+  /** Which campaign gets which kind of task for each accepted article. */
+  tasks: z.strictObject({ extract_recipe: z.string().optional(), audit: z.string().optional() }),
+  screening: z.strictObject({ policy: z.string() }),
+  limits: z.strictObject({
+    every_hours: z.number().int().min(1).max(24 * 30).default(24),
+    lookback_days: z.number().int().min(1).max(365).default(30),
+    max_new_per_run: z.number().int().min(1).max(25).default(10),
+    max_article_bytes: z.number().int().min(10_000).max(8_000_000).default(3_000_000),
+  }),
+});
+export type PaperFeed = z.infer<typeof PaperFeed>;
+export const FEED_PAPER_STATUSES = ["candidate", "published", "rejected", "excluded", "skipped", "withdrawn"] as const;

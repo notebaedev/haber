@@ -114,13 +114,86 @@ async function publish(confirmIt) {
   await loadRun(RUN.id);
 }
 
+// --- Paper feeds ---
+let FEED = null;
+const FEED_REASONS = {
+  licence_not_accepted: "licence is not CC BY or CC0", licence_not_stated_in_article: "the article states no licence", licence_ambiguous: "Europe PMC and the article disagree about the licence",
+  not_a_research_article: "not a research article", no_synthesis_text: "no synthesis procedure found", no_body_text: "no body text", full_text_unavailable: "full text not available",
+  article_too_large: "article too large", hydrothermal_or_solvothermal: "hydrothermal or solvothermal method", high_pressure: "high-pressure method", reactive_alkali_metal: "reactive alkali metal",
+  pharmaceutical_or_biological: "pharmaceutical or biological content", radioactive: "radioactive material", hx_denylist: "excluded content",
+  stored_text_changed: "the stored text changed", no_campaign_takes_this: "no campaign takes this",
+};
+Object.assign(REASONS, FEED_REASONS);
+const fwhy = (codes) => (codes || []).map((c) => FEED_REASONS[c] || c).join("; ");
+
+async function loadFeeds() {
+  const { feeds } = await call("/feeds");
+  $("#feeds tbody").innerHTML = rows(feeds.map((f) => `<tr><td>${esc(f.title)}<br><span class="mut">${esc(f.id)}</span></td><td>${esc(Object.values(f.tasks).join(", "))}</td>
+    <td>${f.enabled ? `every ${esc(f.limits.every_hours)} h${f.auto_publish ? ", publishes automatically" : ", waits for approval"}` : "off"}</td>
+    <td>${f.last_run_at ? `${esc(when(f.last_run_at))}${f.last_error ? `<br><span class="mut">failed: ${esc(f.last_error)}</span>` : ""}` : "never"}</td>
+    <td class="n">${esc(f.papers.candidate || 0)}</td><td><button class="alt" data-feed="${esc(f.id)}">Open</button></td></tr>`).join(""), 6, "No feeds are defined.");
+  return feeds;
+}
+
+async function loadFeed(id) {
+  FEED = (await loadFeeds()).find((f) => f.id === id);
+  if (!FEED) return;
+  $("#feedview").hidden = false;
+  $("#ftitle").textContent = FEED.title;
+  $("#fquery").textContent = `Search: ${FEED.query} Up to ${FEED.limits.max_new_per_run} new articles per run, published in the last ${FEED.limits.lookback_days} days.`;
+  $("#fevery").textContent = FEED.limits.every_hours;
+  $("#fenabled").checked = FEED.enabled; $("#fauto").checked = FEED.auto_publish;
+  const c = FEED.last_counts;
+  $("#fstate").textContent = [FEED.changed_by ? `Settings last changed by ${FEED.changed_by}, ${when(FEED.changed_at)}.` : "",
+    c ? `Last run: ${c.new} new of ${c.found} found; ${c.candidate} waiting, ${c.published} published, ${c.excluded} out of scope, ${c.skipped} skipped.` : ""].filter(Boolean).join(" ");
+  await loadPapers();
+}
+
+async function loadPapers() {
+  const status = $("#fstatus").value;
+  const { papers } = await call(`/feeds/${encodeURIComponent(FEED.id)}/papers?status=${encodeURIComponent(status)}`);
+  $("#ftext").hidden = true;
+  $("#fpapers tbody").innerHTML = rows(papers.map((p) => `<tr><td>${esc(p.title || p.id)}<br><span class="mut">${esc([p.journal, p.published, p.doi, p.id].filter(Boolean).join(" · "))}</span></td>
+    <td>${esc(p.licence_spdx || "none")}${p.licence_quote ? `<br><span class="mut">${esc(p.licence_quote.slice(0, 160))}</span>` : ""}</td>
+    <td>${esc(fwhy(p.reasons))}${p.task_ids.length ? `Tasks: ${esc(p.task_ids.join(", "))}` : ""}${p.decided_by ? `<br><span class="mut">${esc(p.decided_by)}, ${esc(when(p.decided_at))}</span>` : ""}</td>
+    <td>${p.status === "candidate" ? `<button class="alt" data-paper="${esc(p.id)}" data-act="text">Read</button> <button data-paper="${esc(p.id)}" data-act="approve">Approve</button> <button class="alt" data-paper="${esc(p.id)}" data-act="reject">Reject</button>`
+      : p.status === "published" ? `<button class="alt" data-paper="${esc(p.id)}" data-act="withdraw">Withdraw</button>` : ""}</td></tr>`).join(""), 4, "Nothing here.");
+}
+
 const guard = (fn) => async (...a) => { showError(""); try { await fn(...a); } catch (e) { showError(e.message); } };
 
 document.addEventListener("DOMContentLoaded", guard(async () => {
   if (!TOKEN) { $("#signin").hidden = false; return; }
   $("#me").value = sessionStorage.getItem("haber_name") || "";
   await loadSources();
+  await loadFeeds();
   $("#app").hidden = false;
+
+  $("#feeds").addEventListener("click", guard(async (ev) => { const b = ev.target.closest("button[data-feed]"); if (b) { await loadFeed(b.dataset.feed); $("#feedview").scrollIntoView(); } }));
+  $("#fstatus").onchange = guard(loadPapers);
+  $("#fsave").onclick = guard(async () => {
+    if (!named()) return;
+    const enabled = $("#fenabled").checked, auto = enabled && $("#fauto").checked;
+    if (auto && !FEED.auto_publish && !confirm(`Publish automatically, as ${me()}? Every article this feed accepts will become tasks and its text will be public without anyone reading it first. The licence and scope checks still apply.`)) return;
+    await send(`/feeds/${FEED.id}/settings`, { enabled, auto_publish: auto, by: me() });
+    await loadFeed(FEED.id); $("#fmsg").textContent = "Saved.";
+  });
+  $("#frun").onclick = guard(async () => {
+    if (!named()) return;
+    $("#fmsg").textContent = "Running. This can take a few minutes\u2026";
+    try { const { counts } = await send(`/feeds/${FEED.id}/run`, { by: me() }); await loadFeed(FEED.id); $("#fmsg").textContent = `Done: ${counts.new - counts.deferred} new article${counts.new - counts.deferred === 1 ? "" : "s"} filed${counts.deferred ? `, ${counts.deferred} left for the next run (Europe PMC was slow)` : ""}.`; }
+    catch (e) { $("#fmsg").textContent = ""; throw e; }
+  });
+  $("#fpapers").addEventListener("click", guard(async (ev) => {
+    const b = ev.target.closest("button[data-paper]"); if (!b) return;
+    const id = encodeURIComponent(b.dataset.paper), act = b.dataset.act;
+    if (act === "text") { const r = await call(`/papers/${id}/text`, { raw: true }); $("#ftext").textContent = await r.text(); $("#ftext").hidden = false; return; }
+    if (!named()) return;
+    if (act === "approve" && !confirm("Approve this article? It becomes tasks and its text becomes public.")) return;
+    if (act === "withdraw" && !confirm("Withdraw this article? Its unsolved tasks are retired.")) return;
+    await send(`/papers/${id}/${act}`, { by: me() });
+    await loadFeed(FEED.id);
+  }));
 
   $("#sources").addEventListener("click", guard(async (ev) => { const b = ev.target.closest("button[data-source]"); if (b) { $("#runview").hidden = true; await loadSource(b.dataset.source); $("#detail").scrollIntoView(); } }));
   $("#discover").onclick = guard(async () => { await send(`/sources/${SOURCE.config.id}/discover`, {}); await loadSource(SOURCE.config.id); await loadSources(); });

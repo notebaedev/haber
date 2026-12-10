@@ -20,6 +20,9 @@
       "properties": { "access": { "enum": ["none", "public", "public_with_requirements", "gated"] } } },
     "lease": { "type": "object", "additionalProperties": false,
       "properties": { "max_per_task": { "type": "integer", "minimum": 1, "maximum": 10 } } },
-    "instructions": { "type": "string", "maxLength": 600 }
+    "instructions": { "type": "string", "maxLength": 600 },
+    "proposals": { "type": "object", "additionalProperties": false, "required": ["max_similar_per_target"],
+      "properties": { "max_similar_per_target": { "type": "integer", "minimum": 1, "maximum": 20 } } },
+    "requires": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" } }
   }
 }

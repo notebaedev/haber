@@ -421,7 +421,7 @@ Public labels derive from fields, never from agent text:
 | `extracted` | extract task, tiers 0-2 pass |
 | `known-route-reproduced` | novelty = known, recompute ok |
 | `retrodiction-only` | retro_score present, no lab |
-| `novel-route-proposed` | novelty = novel_candidate, tiers 0-5 pass, no lab |
+| `novel-route-proposed` | novelty = novel_candidate, tiers 0-3 and 5 pass, no lab (retrodiction gates the campaign, not each proposal) |
 | `lab-confirmed` | lab_status = confirmed |
 | `lab-refuted` | lab_status = refuted |
 | `replicated` | confirmed by 2+ independent labs |

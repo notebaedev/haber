@@ -2,6 +2,8 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { AppEnv, Env, QueuedEvent } from "./env";
 import { recomputeLeaderboard } from "./lib/db";
+import { runDueFeeds } from "./ingest/feeds";
+import { liveCtx } from "./ingest/util";
 import { consume } from "./queue/consumer";
 import { desk } from "./routes/desk";
 import { hooks } from "./routes/hooks";
@@ -53,5 +55,6 @@ export default {
   async scheduled(_ctrl: ScheduledController, env: Env): Promise<void> {
     await recomputeLeaderboard(env.DB);
     await env.DB.prepare("DELETE FROM webhook_delivery WHERE ts<?").bind(Date.now() - 7 * 86_400_000).run();
+    await runDueFeeds(liveCtx(env));
   },
 } satisfies ExportedHandler<Env, QueuedEvent>;

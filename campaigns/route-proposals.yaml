@@ -1,0 +1,14 @@
+id: route-proposals
+title: Alternative synthesis routes for known oxides
+description: Propose a different route to a known oxide than the published baseline, such as other precursors, another step order, a lower peak temperature or a cheaper feedstock. Each proposal carries a prediction and what result would count as failure. A passed check means consistent with known chemistry, not that the route works.
+group: C
+hazard_class: 1
+status: draft
+modes: [propose, extract]
+task_kinds: [propose_route, known_already]
+verification_tiers: [S, 0, 1, 2, 3, 5]
+dossier: { access: public }
+lease: { max_per_task: 3 }
+proposals: { max_similar_per_target: 2 }
+requires: [oxide-recipes, precursor-retrodict]
+instructions: Propose one complete route for the target at inputRef that differs from the baseline given there. Include a balanced reaction, a rationale tied to cited evidence, the expected phase outcome, the competing phases most likely to form and what result would count as failure. Ambient pressure only. No reactive metals, no hydrothermal or high-pressure steps.

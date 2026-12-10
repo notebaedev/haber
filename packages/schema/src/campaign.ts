@@ -53,3 +53,18 @@ export function validateCampaign(raw: unknown): ValidationResult {
 export function taskAllowedInCampaign(taskHazard: number, taskKind: string, c: CampaignConfig): boolean {
   return isHazardClass(taskHazard) && taskHazard <= c.hazard_class && (c.task_kinds as string[]).includes(taskKind);
 }
+
+/** Cross-campaign rules: every prerequisite exists, and nothing is open ahead of a prerequisite that is still a draft. */
+export function validateCampaignSet(campaigns: readonly CampaignConfig[]): string[] {
+  const byId = new Map(campaigns.map((c) => [c.id, c]));
+  const errors: string[] = [];
+  for (const c of campaigns) {
+    for (const id of c.requires ?? []) {
+      const dep = byId.get(id);
+      if (id === c.id) errors.push(`${c.id}: cannot require itself`);
+      else if (!dep) errors.push(`${c.id}: requires unknown campaign "${id}"`);
+      else if (c.status === "open" && dep.status === "draft") errors.push(`${c.id}: cannot be open while required campaign "${id}" is a draft`);
+    }
+  }
+  return errors;
+}

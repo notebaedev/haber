@@ -10,6 +10,7 @@ async function call(path, opts = {}) {
     headers: { Authorization: `Bearer ${TOKEN}`, ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401) { signOut(); throw new Error("That token was not accepted."); }
+  if (!r.ok && data.error === "invalid_route_brief") throw new Error(`The brief is not valid: ${[].concat(data.detail || []).join("; ")}. A proposal task's source must be a route brief in JSON (see docs/route-proposals.md).`);
   if (!r.ok) throw new Error(data.error ? `Request failed: ${data.error}` : `Request failed (HTTP ${r.status})`);
   return data;
 }

@@ -27,6 +27,13 @@ for (const f of readdirSync(join(root, "sources/registry")).filter((f) => f.ends
   sources.push(cfg);
 }
 writeFileSync(join(out, "sources.json"), JSON.stringify(sources, null, 1) + "\n");
+const feeds = [];
+for (const f of readdirSync(join(root, "sources/feeds")).filter((f) => f.endsWith(".yaml")).sort()) {
+  const cfg = YAML.parse(readFileSync(join(root, "sources/feeds", f), "utf8"));
+  if (cfg.id !== f.replace(/\.yaml$/, "")) throw new Error(`${f}: id must equal the file name`);
+  feeds.push(cfg);
+}
+writeFileSync(join(out, "feeds.json"), JSON.stringify(feeds, null, 1) + "\n");
 const y = (p) => YAML.parse(readFileSync(join(root, "safety", p), "utf8"));
 const scopes = readdirSync(join(root, "safety/ingestion")).filter((f) => f.endsWith(".yaml")).sort().map((f) => y(`ingestion/${f}`));
 writeFileSync(join(out, "safety.json"), JSON.stringify(

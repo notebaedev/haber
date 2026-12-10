@@ -1,5 +1,5 @@
 import { Hono, type MiddlewareHandler } from "hono";
-import { AdminTaskCreate, ID_RE, TaskManifest, taskAllowedInCampaign } from "@haber/schema";
+import { AdminTaskCreate, ID_RE, RouteBrief, TaskManifest, taskAllowedInCampaign } from "@haber/schema";
 import type { AppEnv } from "../env";
 import { getCampaign, listCampaigns } from "../lib/campaigns";
 import { safeEqual, verifyGithubSignature } from "../lib/crypto";
@@ -95,6 +95,13 @@ hooks.post("/admin/tasks", async (c) => {
   const campaign = getCampaign(b.campaign);
   if (!campaign) return err(c, 404, "unknown_campaign");
   if (!taskAllowedInCampaign(b.hazard_class, b.kind, campaign)) return err(c, 400, "task_not_allowed_in_campaign");
+  // A proposal task's source is its brief: target, baseline, known routes and phase data.
+  if (b.kind === "propose_route") {
+    let brief: unknown;
+    try { brief = JSON.parse(b.source_text); } catch { return err(c, 400, "invalid_route_brief", { detail: "not JSON" }); }
+    const r = RouteBrief.safeParse(brief);
+    if (!r.success) return err(c, 400, "invalid_route_brief", { detail: r.error.issues.slice(0, 5).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`) });
+  }
   const suffix = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => (x % 36).toString(36)).join("");
   const id = b.id ?? `${campaign.id.slice(0, 2)}-${suffix}`;
   await syncCampaigns(c.env.DB, listCampaigns());

@@ -9,6 +9,8 @@ export interface Env {
   /** Ingestion runs (worker/src/ingest/workflow.ts). */
   INGEST: Workflow<{ runId: string }>;
   ASSETS: Fetcher;
+  /** The site's own address, for links made outside a request (scheduled jobs). */
+  PUBLIC_ORIGIN?: string;
   SESSION_SECRET: string;
   GITHUB_WEBHOOK_SECRET: string;
   ADMIN_TOKEN: string;

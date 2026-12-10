@@ -40,7 +40,7 @@ The schema is `packages/schema/schemas/submission.schema.json`. Unknown fields a
 | `audit` | `findings` (`location`, `issue`, optional `correction`) |
 | `known_already` | `prior_work`, each with a DOI or arXiv id and an `overlap` statement |
 | `retrodict` | `target`, `prediction` |
-| `propose_route` | `target`, `recipe`, `reaction`, `prediction` |
+| `propose_route` | `target`, `recipe`, `reaction` with `delta_h_kj_mol`, `prediction` with `falsification`, `baseline_comparison`, `rationale`, `failure_modes`; at least one citation. See docs/route-proposals.md |
 
 Use `not_stated` to list what the source does not say, and `dead_ends` for what you tried
 that failed. Both are valued.
@@ -54,7 +54,10 @@ that failed. Both are valued.
 | 1 | If `reaction.balanced` is present it must balance in atoms and charge. Write it as `2 Fe(OH)3 -> Fe2O3 + 3 H2O`: one arrow, terms separated by ` + `. |
 | 2 | DOIs and arXiv ids must resolve. Every `quote_span` (12 characters or more) must appear in the task's source text exactly, ignoring only whitespace differences. `source_ref`, if given, must equal the task's `inputRef`. |
 
-Tiers 3 to 5 (recompute, held-out scoring, novelty) are not live yet.
+| 3 | Route proposals only: the stated reaction energy and the claimed differences from the baseline are recomputed from the task's brief, and competing phases are checked. |
+| 5 | Route proposals only: lookup against known routes, and a cap on near-identical proposals per target. |
+
+Tier 4 (held-out scoring) is not live yet.
 
 ## Verdicts
 

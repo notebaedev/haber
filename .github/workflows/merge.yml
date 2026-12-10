@@ -7,7 +7,7 @@
 # verdict therefore fails here. The submission file is then re-fetched by commit SHA and
 # re-verified with the default branch's verifier, so the verdict that counts is computed here.
 #
-# Tiers 4 (held-out scoring) and 5 (novelty) will be added to this stage (TODO Phase 9/10).
+# Tier 4 (held-out scoring) will be added to this stage (TODO Phase 9).
 name: merge
 on:
   workflow_run:

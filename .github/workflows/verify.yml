@@ -37,7 +37,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | [.status, .filename] | @tsv' > changed.tsv
           python3 base/scripts/check_pr_paths.py changed.tsv >> "$GITHUB_OUTPUT"
-      - name: Run verifier (tiers S, 0, 1, 2)
+      - name: Run verifier (tiers S, 0, 1, 2, 3, 5)
         env:
           SUBMISSION: ${{ steps.files.outputs.path }}
           PATH_ERROR: ${{ steps.files.outputs.error }}

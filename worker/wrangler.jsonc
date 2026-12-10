@@ -27,6 +27,7 @@
       // Reachable on workers.dev as well, so staging works before haber.science DNS does.
       "workers_dev": true,
       "routes": [{ "pattern": "staging.haber.science", "custom_domain": true }],
+      "vars": { "PUBLIC_ORIGIN": "https://staging.haber.science" },
       "d1_databases": [{ "binding": "DB", "database_name": "haber-staging", "database_id": "b3d1a2aa-e4d9-49a4-868b-d32c2a7b4231", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts-staging" }],
       "workflows": [{ "name": "haber-ingest-staging", "binding": "INGEST", "class_name": "IngestWorkflow" }],
@@ -40,6 +41,7 @@
     "production": {
       "name": "haber-worker",
       "routes": [{ "pattern": "haber.science", "custom_domain": true }],
+      "vars": { "PUBLIC_ORIGIN": "https://haber.science" },
       "d1_databases": [{ "binding": "DB", "database_name": "haber", "database_id": "087bea75-e29b-445a-ab8f-eb14631d99cf", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "haber-artifacts" }],
       "workflows": [{ "name": "haber-ingest", "binding": "INGEST", "class_name": "IngestWorkflow" }],

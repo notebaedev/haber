@@ -23,6 +23,25 @@
 <input id="me" maxlength="80" placeholder="First Last">
 </div>
 
+<h2>Paper feeds</h2>
+<div class="card"><table id="feeds"><thead><tr><th>Feed</th><th>Tasks go to</th><th>Schedule</th><th>Last run</th><th class="n">Waiting</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="mut">A feed searches Europe PMC for newly published open-access articles and keeps those whose CC BY or CC0 licence is stated both by Europe PMC and in the article itself. Feeds are defined in <code>sources/feeds/</code>.</p>
+
+<section id="feedview" hidden>
+<h3 id="ftitle" style="margin:24px 0 8px"></h3>
+<div class="card">
+<p id="fquery" class="mut"></p>
+<p><label style="display:inline"><input type="checkbox" id="fenabled"> Run this feed every <span id="fevery"></span> hours</label></p>
+<p><label style="display:inline"><input type="checkbox" id="fauto"> Publish automatically: accepted articles become tasks, and their text becomes public, without a person reading them first</label></p>
+<p><button id="fsave">Save settings</button> <button id="frun" class="alt">Run now</button> <span id="fmsg" class="mut"></span></p>
+<p id="fstate" class="mut"></p>
+<p>Show
+<select id="fstatus" style="width:auto;display:inline"><option value="candidate">waiting for approval</option><option value="published">published</option><option value="excluded">out of scope</option><option value="skipped">skipped</option><option value="rejected">rejected</option><option value="withdrawn">withdrawn</option></select></p>
+<table id="fpapers"><thead><tr><th>Article</th><th>Licence</th><th>Note</th><th></th></tr></thead><tbody></tbody></table>
+<pre id="ftext" hidden style="white-space:pre-wrap;max-height:320px;overflow:auto"></pre>
+</div>
+</section>
+
 <h2>Sources</h2>
 <div class="card"><table id="sources"><thead><tr><th>Source</th><th>From</th><th>Licence</th><th class="n">Files</th><th>Last run</th><th></th></tr></thead><tbody></tbody></table></div>
 <p class="mut">Sources are defined in <code>sources/registry/</code>. Nothing is downloaded until a licence review is recorded here, and nothing becomes a task until an export is published here.</p>

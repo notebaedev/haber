@@ -60,7 +60,7 @@ Work is organised into bounded **campaigns**, each with a hazard class, allowed 
 |---|---|
 | A. Data and extraction | `oxide-recipes`, `impurity-phases`, `conflict-reconcile`, `unit-audit`, `known-already` |
 | B. Scored prediction | `retro-synthesis`, `retro-properties`, `retro-phase` |
-| C. Computational proposals | `precursor-alt`, `lower-temp`, `waste-feedstock`, `defect-dopant` |
+| C. Computational proposals | `route-proposals`, `precursor-alt`, `lower-temp`, `waste-feedstock`, `defect-dopant` |
 | D. Lab-ready dossiers | `ceramics-glazes`, `cement-mixes`, `teaching-lab`, `replication-requests` |
 
 Launch order: Group A, then B, then C, then D.

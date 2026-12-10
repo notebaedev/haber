@@ -49,6 +49,18 @@ describe("admin task management", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM task").first<{ n: number }>())?.n).toBe(0);
   });
 
+  it("checks a proposal task's brief before storing it", async () => {
+    const brief = { schema_version: "1", target: { formula: "BaTiO3" }, baseline: { precursors: ["BaCO3", "TiO2"], peak_temp_c: 1100 },
+      phase_data: { source: "test table", entries: [{ formula: "BaTiO3", h_kj_mol: -1659.8 }, { formula: "TiO2", h_kj_mol: -944 }] } };
+    const prop = (source_text: string) => create({ campaign: "route-proposals", kind: "propose_route", title: "Barium titanate", source_text });
+    expect((await prop(JSON.stringify(brief))).status).toBe(201);
+    const notJson = await prop("Barium titanate from the carbonate and titania at 1100 C.");
+    expect(notJson.status).toBe(400);
+    expect(await notJson.json()).toMatchObject({ error: "invalid_route_brief" });
+    const bad = await prop(JSON.stringify({ ...brief, phase_data: { ...brief.phase_data, entries: [] } }));
+    expect(((await bad.json()) as { detail: string[] }).detail.join()).toMatch(/phase_data\.entries/);
+  });
+
   it("refuses to reuse a task id and leaves the original source untouched", async () => {
     expect((await create({ id: "ox-fixed-1" })).status).toBe(201);
     expect((await create({ id: "ox-fixed-1", source_text: "A completely different text for the same id." })).status).toBe(409);
@@ -66,7 +78,7 @@ describe("admin task management", () => {
     await seed();
     await create({ id: "ox-new-1" });
     const camps = (await (await api("/admin/campaigns", { headers: admin() })).json()) as { campaigns: { id: string; status: string; tasks: Record<string, number> }[] };
-    expect(camps.campaigns).toHaveLength(6); // drafts included
+    expect(camps.campaigns).toHaveLength(7); // drafts included
     expect(camps.campaigns.find((c) => c.id === "oxide-recipes")!.tasks).toEqual({ open: 4 });
     const list = (await (await api("/admin/tasks?campaign=oxide-recipes", { headers: admin() })).json()) as { tasks: { id: string; has_source: number; submissions: number }[] };
     expect(list.tasks).toHaveLength(4);

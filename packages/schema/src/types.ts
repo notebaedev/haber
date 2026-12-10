@@ -25,6 +25,10 @@ export const CampaignConfig = z.strictObject({
   dossier: z.strictObject({ access: z.enum(["none", "public", "public_with_requirements", "gated"]) }),
   lease: z.strictObject({ max_per_task: z.number().int().min(1).max(10).optional() }).optional(),
   instructions: z.string().max(600).optional(),
+  /** Campaigns this one depends on. It cannot be open while any of them is still a draft. */
+  /** How many accepted proposals of the same route for the same target are allowed. */
+  proposals: z.strictObject({ max_similar_per_target: z.number().int().min(1).max(20) }).optional(),
+  requires: z.array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/)).max(8).optional(),
 });
 export type CampaignConfig = z.infer<typeof CampaignConfig>;
 

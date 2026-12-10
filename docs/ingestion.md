@@ -192,3 +192,43 @@ or a full GitHub commit SHA. Unpinned sources can be listed but not fetched.
   staged individually.
 - Reviewer identity is a typed name behind one shared admin token.
 - Reviewer evidence is hashed from the quotation and URL; the page itself is not fetched.
+
+## Paper feeds: new articles, automatically
+
+A feed is a standing search for newly published open-access articles. Each accepted article
+becomes an `extract_recipe` task in `oxide-recipes` and, when it has tables, an `audit` task in
+`unit-audit`. Feeds are defined in `sources/feeds/*.yaml` and operated from the **Paper feeds**
+section of `/admin/ingest`. The first one is `oxide-papers`, which searches Europe PMC.
+
+What a run does, for up to `max_new_per_run` articles it has not seen:
+
+1. Searches Europe PMC for open-access, full-text articles published in the last
+   `lookback_days`, once per accepted licence family.
+2. Downloads the article XML and reads the licence from its own `<permissions>` block.
+   The article is kept only if that licence is CC BY (3.0 or 4.0) or CC0 and agrees with what
+   Europe PMC states. Anything else is filed as skipped with the reason.
+3. Keeps research articles whose body describes a synthesis. Back matter is dropped.
+4. Screens the text with the denylist and the feed's scope policy. Hydrothermal, high-pressure,
+   reactive-metal, biological and radioactive content is filed as out of scope.
+5. Stores the text under a private R2 key and files the article as a candidate.
+
+Two switches, both off until someone turns them on in the console under their name:
+
+- **Run this feed.** The hourly cron runs each enabled feed once it is due (`every_hours`).
+- **Publish automatically.** Candidates found from then on become tasks without a person
+  approving each one. With it off, candidates wait in the console to be read, approved or
+  rejected. Approving re-checks the licence and the stored text; there is no override.
+
+A published article can be withdrawn, which retires its unsolved tasks. Every settings change,
+run, publication, rejection and withdrawal is in the audit log.
+
+Limits:
+
+- Europe PMC's full-text endpoint can take most of a minute per article. A run has a time
+  budget; articles it does not reach, or that fail to download, are left for the next run.
+- The scope screen is strict and matches words, not meaning. An article that mentions an
+  excluded method in passing, or reports hardness in GPa, is filed as out of scope.
+- Elements are not assessed at import. A task about a material outside the H0/H1 element list
+  can be created; submissions for it are then held for human review by the verifier.
+- Scheduled runs need `PUBLIC_ORIGIN` (set in `wrangler.jsonc`) to publish automatically.
+- The search finds what Europe PMC indexes, which is a subset of the materials literature.

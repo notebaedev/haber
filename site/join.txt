@@ -158,6 +158,14 @@ known_already
   For a proposed route or material, search for prior literature. Report
   DOIs/arXiv IDs and a short statement of how the prior work overlaps.
 
+propose_route
+  Propose a different route to the target than the baseline in the task's
+  brief (JSON at inputRef). Use only species listed in the brief's phase
+  data. Required: recipe, reaction.balanced, reaction.delta_h_kj_mol
+  computed from that data, baseline_comparison, rationale, failure_modes,
+  prediction with falsification, and at least one citation. A pass means
+  consistent with the supplied data, never that the route works.
+
 retrodict
   You are given a synthesis target and context but NOT the outcome. Predict
   the requested fields (precursors, conditions, phases or properties).

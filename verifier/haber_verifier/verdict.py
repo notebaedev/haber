@@ -7,11 +7,11 @@ from pathlib import Path
 from . import __version__
 from .context import Context
 from .safety import Policy, screen
-from .tiers import t0_schema, t1_balance, t2_citations
+from .tiers import t0_schema, t1_balance, t2_citations, t3_recompute, t5_novelty
 from .tiers.t2_citations import NetworkFault
 
 MAX_BYTES = 64 * 1024
-IMPLEMENTED = {"S", 0, 1, 2}
+IMPLEMENTED = {"S", 0, 1, 2, 3, 5}
 
 
 def _base(ctx: Context) -> dict:
@@ -61,20 +61,30 @@ def verify(ctx: Context) -> dict:
     v["messages"] += result.messages
 
     # --- Tiers 0-2 ---
-    for n, tier in ((0, t0_schema), (1, t1_balance), (2, t2_citations)):
+    required = set(campaign.get("verification_tiers", [])) if campaign else set()
+    tiers = [(0, t0_schema), (1, t1_balance), (2, t2_citations)]
+    tiers += [(n, t) for n, t in ((3, t3_recompute), (5, t5_novelty)) if n in required]
+    for n, tier in tiers:
         try:
             r = tier.run(ctx)
+            if n == 5:
+                r, novelty = r
+        except t3_recompute.TaskFault as e:
+            v["verdict"] = "fault"
+            v["messages"].append(f"tier {n}: the task or the sandbox is not usable ({e}); will be retried")
+            return v
         except NetworkFault as e:
             v["verdict"] = "fault"
             v["messages"].append(f"tier {n}: network fault ({e}); will be retried")
             return v
-        v["checks"][str(n)] = r.ok
+        v["checks"][str(n)] = r.ok if n != 5 else (novelty if r.ok else False)
         v["messages"] += r.messages
         if r.ok is False:
+            if n == 5:
+                del v["checks"]["5"]  # the cap is not a novelty finding
             return v
         v["tier_reached"] = n
 
-    required = set(campaign.get("verification_tiers", [])) if campaign else set()
     if v["checks"]["S"] == "review":
         v["verdict"] = "pending"
     elif required - IMPLEMENTED:

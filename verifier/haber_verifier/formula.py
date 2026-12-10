@@ -99,3 +99,55 @@ def parse(formula: str) -> tuple[Counter, int]:
         for k, v in counts.items():
             total[k] += v * mult
     return total, charge
+
+
+_ARROW = re.compile(r"\s*(?:-+>|=+>|→|⟶|=)\s*")
+_TERM = re.compile(r"^\s*(\d+(?:\.\d+)?(?:/\d+)?)?\s*(.+?)\s*$")
+_STATE = re.compile(r"\((?:s|l|g|aq)\)$")
+
+
+def reaction_terms(text: str) -> tuple[list[tuple[Fraction, str]], list[tuple[Fraction, str]]]:
+    """Split a reaction into (coefficient, formula) terms for each side. Same grammar as tier 1."""
+    parts = _ARROW.split(text.strip())
+    if len(parts) != 2:
+        raise FormulaError("reaction must have exactly one arrow")
+    sides = []
+    for side in parts:
+        terms = []
+        for term in (t for t in re.split(r"\s+\+\s+", side.strip()) if t):
+            m = _TERM.match(term)
+            if not m:
+                raise FormulaError(f"cannot read term {term!r}")
+            try:
+                coeff = Fraction(m.group(1)) if m.group(1) else Fraction(1)
+            except ZeroDivisionError as e:
+                raise FormulaError("bad coefficient") from e
+            if coeff <= 0:
+                raise FormulaError("coefficients must be positive")
+            terms.append((coeff, _STATE.sub("", m.group(2))))
+        if not terms:
+            raise FormulaError("empty side")
+        sides.append(terms)
+    return sides[0], sides[1]
+
+
+def composition(formula: str) -> Counter:
+    """Element counts of a neutral species. Ions are refused: phase data is for neutral phases."""
+    counts, charge = parse(formula)
+    if charge:
+        raise FormulaError(f"{formula!r} is an ion; only neutral species can be looked up")
+    return counts
+
+
+def reduced(formula: str) -> str:
+    """Canonical reduced formula ("Ba2Ti2O6" -> "BaO3Ti"), used to compare species written differently."""
+    counts = composition(formula)
+    from math import gcd
+    den = 1
+    for v in counts.values():
+        den = den * v.denominator // gcd(den, v.denominator)
+    ints = {k: int(v * den) for k, v in counts.items()}
+    g = 0
+    for v in ints.values():
+        g = gcd(g, v)
+    return "".join(f"{el}{'' if n // g == 1 else n // g}" for el, n in sorted(ints.items()))

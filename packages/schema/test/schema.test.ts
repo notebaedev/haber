@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import YAML from "yaml";
 import {
-  validateCampaign, taskAllowedInCampaign, TaskManifest, labelFor, claimState, evidenceFromChecks,
+  validateCampaign, validateCampaignSet, taskAllowedInCampaign, TaskManifest, labelFor, claimState, evidenceFromChecks,
   HAZARD_POLICY, type ClaimEvidence,
 } from "../src";
 
@@ -22,6 +22,18 @@ describe("campaign validation", () => {
       const r = validateCampaign(YAML.parse(readFileSync(join(root, "campaigns", f), "utf8")));
       expect(errs(r), f).toBe("");
     }
+    const all = files.map((f) => validateCampaign(YAML.parse(readFileSync(join(root, "campaigns", f), "utf8")))).flatMap((r) => (r.ok ? [r.campaign] : []));
+    expect(validateCampaignSet(all)).toEqual([]);
+  });
+  it("holds a campaign back until its prerequisites are out of draft", () => {
+    const cfg = (o: object) => { const r = validateCampaign({ ...base, ...o }); if (!r.ok) throw new Error(errs(r)); return r.campaign; };
+    const dep = cfg({ id: "dep", status: "draft" });
+    const top = cfg({ id: "top", status: "open", requires: ["dep"] });
+    expect(validateCampaignSet([dep, top]).join()).toMatch(/cannot be open while required campaign "dep" is a draft/);
+    expect(validateCampaignSet([{ ...dep, status: "open" }, top])).toEqual([]);
+    expect(validateCampaignSet([dep, { ...top, status: "draft" }])).toEqual([]);
+    expect(validateCampaignSet([top]).join()).toMatch(/unknown campaign "dep"/);
+    expect(validateCampaignSet([{ ...top, requires: ["top"] }]).join()).toMatch(/cannot require itself/);
   });
   it("accepts the base config", () => expect(validateCampaign(base).ok).toBe(true));
   it.each([["X"], ["HX"], [4], [-1], [null], [undefined], ["1"]])("rejects hazard_class %j", (h) => {
@@ -86,6 +98,8 @@ describe("claim labels", () => {
     expect(labelFor(e({ retro_score: 0.6 }))).toBe("retrodiction-only");
     expect(labelFor(e({ novelty: "known", recompute_ok: true }))).toBe("known-route-reproduced");
     expect(labelFor(e({ novelty: "novel_candidate", recompute_ok: true, retro_score: 0.5 }))).toBe("novel-route-proposed");
+    expect(labelFor(e({ novelty: "novel_candidate", recompute_ok: true }))).toBe("novel-route-proposed");
+    expect(labelFor(e({ novelty: "novel_candidate", recompute_ok: true, citations_ok: false }))).toBeNull();
     expect(labelFor(e({ novelty: "novel_candidate", recompute_ok: false, retro_score: 0.5 }))).toBe("retrodiction-only");
     expect(labelFor(e({ lab_status: "confirmed", confirming_labs: 1 }))).toBe("lab-confirmed");
     expect(labelFor(e({ lab_status: "confirmed", confirming_labs: 2 }))).toBe("replicated");

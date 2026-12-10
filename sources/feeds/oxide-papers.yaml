@@ -1,0 +1,14 @@
+# Standing search for newly published open-access articles on oxide synthesis. The desk adds the
+# open-access, full-text, licence and date filters; only articles whose CC BY or CC0 licence is
+# stated both by Europe PMC and in the article itself are kept. Switched on from the admin console.
+id: oxide-papers
+title: New open-access oxide synthesis papers (Europe PMC)
+provider: europepmc
+query: >-
+  (ABSTRACT:"solid-state reaction" OR ABSTRACT:"solid state reaction" OR ABSTRACT:calcined OR ABSTRACT:calcination
+  OR ABSTRACT:"sol-gel" OR ABSTRACT:coprecipitation OR ABSTRACT:"co-precipitation" OR ABSTRACT:sintered)
+  AND (ABSTRACT:oxide OR ABSTRACT:perovskite OR ABSTRACT:spinel OR ABSTRACT:ceramic)
+licences: [CC-BY-4.0, CC-BY-3.0, CC0-1.0]
+tasks: { extract_recipe: oxide-recipes, audit: unit-audit }
+screening: { policy: low-hazard-inorganic-v1 }
+limits: { every_hours: 24, lookback_days: 30, max_new_per_run: 10, max_article_bytes: 3000000 }

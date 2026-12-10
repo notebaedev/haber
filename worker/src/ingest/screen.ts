@@ -55,6 +55,19 @@ function termHit(term: string, sq: string, toks: Set<string>): boolean {
   return t.length <= 3 ? toks.has(t) : sq.includes(t);
 }
 
+/** Screen a block of article text against the denylist and a scope policy. Elements are not assessed here. */
+export function screenText(text: string, scope: ScopePolicy): { status: "eligible" | "excluded"; reasons: string[] } {
+  const reasons = new Set<string>();
+  if (textDenied(text)) reasons.add("hx_denylist");
+  const folded = fold(text);
+  const sq = squash(folded), toks = new Set(tokens(folded));
+  for (const [code, terms] of Object.entries(scope.procedure_terms)) if (terms.some((t) => termHit(t, sq, toks))) reasons.add(code);
+  for (const [level, terms] of Object.entries(safetyData.policy.reclassify)) {
+    if (Number(level) > scope.max_hazard_class && terms.some((t) => termHit(t, sq, toks))) reasons.add(`hazard_class_h${level}_term`);
+  }
+  return { status: reasons.size ? "excluded" : "eligible", reasons: [...reasons].sort() };
+}
+
 function strings(node: unknown, out: string[]): void {
   if (typeof node === "string") out.push(node);
   else if (Array.isArray(node)) for (const v of node) strings(v, out);

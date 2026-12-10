@@ -1,4 +1,4 @@
-import { validateCampaign, type CampaignConfig } from "@haber/schema";
+import { validateCampaign, validateCampaignSet, type CampaignConfig } from "@haber/schema";
 import bundled from "../generated/campaigns.json";
 
 export type Campaign = CampaignConfig & { config_hash: string };
@@ -12,6 +12,8 @@ for (const raw of bundled as unknown[]) {
   if (!r.ok) throw new Error(`invalid campaign config: ${r.errors.join("; ")}`);
   registry.set(r.campaign.id, { ...r.campaign, config_hash });
 }
+const setErrors = validateCampaignSet([...registry.values()]);
+if (setErrors.length) throw new Error(`invalid campaign config: ${setErrors.join("; ")}`);
 
 export const getCampaign = (id: string): Campaign | undefined => registry.get(id);
 export const listCampaigns = (): Campaign[] => [...registry.values()];

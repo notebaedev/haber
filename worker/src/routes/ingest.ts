@@ -10,6 +10,7 @@ import { approve, invalidateApprovals, licenceClass, licenceView, recordEvidence
 import { createRun, loadRun, type RunState } from "../ingest/pipeline";
 import { loadExport, loadManifest, publicationBlockers, publishExport, withdrawExport } from "../ingest/publish";
 import { getSource, listSources } from "../ingest/registry";
+import { dropPaper, feedState, getFeed, listFeeds, loadPaper, publishPaper, runFeed, setFeed } from "../ingest/feeds";
 import { IngestError, liveCtx, sha256Hex } from "../ingest/util";
 import { body, err } from "./desk";
 import { adminAuth } from "./hooks";
@@ -224,4 +225,64 @@ ingest.get("/imports/:id/:file", async (c) => {
   const row = await loadExport(c.env.DB, c.req.param("id"));
   if (!row || row.status !== "published") return err(c, 404, "not_found");
   return serveFile(c, row.r2_prefix, c.req.param("file"));
+});
+
+// --- Paper feeds: standing searches that file new open-access articles for the campaigns. ---
+ingest.get("/admin/ingest/feeds", async (c) => {
+  const db = c.env.DB;
+  const counts = (await db.prepare("SELECT feed_id, status, COUNT(*) AS n FROM feed_paper GROUP BY feed_id, status").all<{ feed_id: string; status: string; n: number }>()).results;
+  return c.json({ feeds: await Promise.all(listFeeds().map(async (f) => {
+    const s = await feedState(db, f.id);
+    return { id: f.id, title: f.title, provider: f.provider, query: f.query, licences: f.licences, tasks: f.tasks, limits: f.limits,
+      enabled: s.enabled === 1, auto_publish: s.auto_publish === 1, changed_by: s.changed_by, changed_at: s.changed_at,
+      last_run_at: s.last_run_at, last_error: s.last_error, last_counts: s.last_counts ? JSON.parse(s.last_counts) : null,
+      papers: Object.fromEntries(counts.filter((r) => r.feed_id === f.id).map((r) => [r.status, r.n])) };
+  })) });
+});
+
+ingest.post("/admin/ingest/feeds/:id/settings", async (c) => {
+  const feed = getFeed(c.req.param("id"));
+  if (!feed) return err(c, 404, "unknown_feed");
+  const b = await body(c, z.strictObject({ enabled: z.boolean(), auto_publish: z.boolean(), by: name }));
+  if (!b) return err(c, 400, "invalid_body");
+  await setFeed(c.env.DB, feed, b, Date.now());
+  return c.json({ id: feed.id, enabled: b.enabled, auto_publish: b.enabled && b.auto_publish });
+});
+
+/** Run a feed now. Works while the feed is switched off, so it can be tried before it is scheduled. */
+ingest.post("/admin/ingest/feeds/:id/run", async (c) => {
+  const feed = getFeed(c.req.param("id"));
+  if (!feed) return err(c, 404, "unknown_feed");
+  const b = await body(c, z.strictObject({ by: name }));
+  if (!b) return err(c, 400, "invalid_body");
+  return gate(c, async () => c.json({ counts: await runFeed(liveCtx(c.env), feed, new URL(c.req.url).origin, b.by, 150_000) }));
+});
+
+ingest.get("/admin/ingest/feeds/:id/papers", async (c) => {
+  const feed = getFeed(c.req.param("id"));
+  if (!feed) return err(c, 404, "unknown_feed");
+  const status = c.req.query("status") ?? "candidate";
+  const rows = (await c.env.DB.prepare(
+    `SELECT id, doi, title, journal, published, licence_spdx, licence_quote, licence_url, status, reasons, has_tables, found_at, decided_by, decided_at, task_ids
+     FROM feed_paper WHERE feed_id=? AND status=? ORDER BY found_at DESC, id LIMIT 200`).bind(feed.id, status).all<Record<string, unknown>>()).results;
+  return c.json({ papers: rows.map((r) => ({ ...r, reasons: JSON.parse(String(r.reasons)), task_ids: JSON.parse(String(r.task_ids)) })) });
+});
+
+ingest.get("/admin/ingest/papers/:id/text", async (c) => {
+  const p = await loadPaper(c.env.DB, c.req.param("id"));
+  const obj = p?.text_key ? await c.env.ARTIFACTS.get(p.text_key) : null;
+  if (!obj) return err(c, 404, "no_text");
+  return new Response(obj.body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+});
+
+ingest.post("/admin/ingest/papers/:id/:action{approve|reject|withdraw}", async (c) => {
+  const b = await body(c, z.strictObject({ by: name }));
+  if (!b) return err(c, 400, "invalid_body");
+  const id = c.req.param("id");
+  if (c.req.param("action") === "approve") {
+    const r = await publishPaper(c.env, new URL(c.req.url).origin, id, b.by, Date.now());
+    return r.blockers.length ? err(c, 409, "cannot_publish", { blockers: r.blockers }) : c.json(r);
+  }
+  const r = await dropPaper(c.env, id, b.by, Date.now());
+  return r ? c.json(r) : err(c, 409, "nothing_to_do");
 });

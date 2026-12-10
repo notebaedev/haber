@@ -40,7 +40,8 @@ export function labelFor(e: ClaimEvidence): ClaimLabel | null {
   if (e.lab_status === "confirmed") return e.confirming_labs >= 2 ? "replicated" : "lab-confirmed";
   if (e.lab_status === "refuted") return "lab-refuted";
   const t012 = e.structural_ok && e.balance_ok && e.citations_ok;
-  if (e.novelty === "novel_candidate" && t012 && e.recompute_ok && e.retro_score !== null) return "novel-route-proposed";
+  // Retrodiction is a gate on the campaign (its method), not a score each proposal carries.
+  if (e.novelty === "novel_candidate" && t012 && e.recompute_ok) return "novel-route-proposed";
   if (e.novelty === "known" && e.recompute_ok) return "known-route-reproduced";
   if (e.retro_score !== null) return "retrodiction-only";
   if (["extract_recipe", "reconcile", "audit", "known_already"].includes(e.kind) && t012) return "extracted";

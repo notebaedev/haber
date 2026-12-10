@@ -117,11 +117,16 @@ Ordered implementation plan for haber. Complete phases in order; items within a 
 
 ## Phase 10: Computational proposals (Group C)
 
-- [ ] Tier 3: sandboxed recompute container (no network, CPU/time caps); choose approved calculators
-- [ ] Tier 5: novelty lookup against literature/DB indexes
+- [x] Tier 3 for route proposals: reaction energy and competing phases recomputed from the task brief, in a resource-limited process (docs/route-proposals.md)
+- [ ] Tier 3: a container with no network for calculations heavier than the built-in one; choose approved calculators
+- [x] Tier 5 for route proposals: lookup against the brief and accepted recipes; cap on near-identical proposals
+- [ ] Tier 5: lookup against external literature/DB indexes; let an accepted `known_already` result change a proposal's label
 - [ ] `claim` evidence fields wired from verdicts
 - [ ] Human review queue for H2+ proposals (admin UI behind Cloudflare Access)
 - [ ] Enable open-proposal mode only for H1 campaigns first; review rejection and false-negative metrics
+- [x] Draft config for `route-proposals` (alternative routes for known oxides, H1); `requires` holds it behind `oxide-recipes` and `precursor-retrodict`
+- [x] `route-proposals`: brief and proposal schema, cap, competing-phase check, adversarial test of the safety screen
+- [ ] `route-proposals`: numeric retrodiction threshold for the method (needs tier 4); phase data for the first briefs; human read of early proposals
 - [ ] Launch `precursor-alt`, `lower-temp`, `waste-feedstock`, `defect-dopant` (H1 first)
 
 ## Phase 10b: Source ingestion (docs/ingestion.md)
@@ -140,6 +145,9 @@ Ordered implementation plan for haber. Complete phases in order; items within a 
 - [ ] Pin commits and find data licences for the two GitHub sources; curate the IJCES article manifest
 - [ ] Resume of partial downloads; scheduled re-checks of approved sources
 - [ ] Tier 4 scoring for retrodiction against the held-out answers; open `precursor-retrodict`
+
+- [x] Paper feeds: scheduled import of new open-access articles into `oxide-recipes` and `unit-audit` (docs/ingestion.md)
+- [ ] Paper feeds: second provider beyond Europe PMC; assess elements at import; tune the `oxide-papers` query from the first weeks of results
 
 ## Phase 11: Dossiers and lab loop (Group D)
 

@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "formula": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "formula"
+      ],
+      "additionalProperties": false
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "precursors": {
+          "minItems": 1,
+          "maxItems": 40,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "steps": {
+          "maxItems": 60,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "mix",
+                  "mill",
+                  "heat",
+                  "cool",
+                  "anneal",
+                  "press",
+                  "wash",
+                  "dry"
+                ]
+              },
+              "temp_c": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -273.15,
+                    "maximum": 4000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "duration_h": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "atmosphere": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "peak_temp_c": {
+          "type": "number",
+          "minimum": -273.15,
+          "maximum": 4000
+        },
+        "total_hold_h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reaction": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "impurities": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "reference": {
+          "type": "object",
+          "properties": {
+            "doi": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "arxiv": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "precursors"
+      ],
+      "additionalProperties": false
+    },
+    "known_routes": {
+      "default": [],
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "precursors": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "steps": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "mix",
+                    "mill",
+                    "heat",
+                    "cool",
+                    "anneal",
+                    "press",
+                    "wash",
+                    "dry"
+                  ]
+                },
+                "temp_c": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": -273.15,
+                      "maximum": 4000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "duration_h": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "atmosphere": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "op"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "peak_temp_c": {
+            "type": "number",
+            "minimum": -273.15,
+            "maximum": 4000
+          },
+          "total_hold_h": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "reaction": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 400
+          },
+          "impurities": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "reference": {
+            "type": "object",
+            "properties": {
+              "doi": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "arxiv": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "precursors"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "phase_data": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "licence": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "margin_kj_mol": {
+          "default": 10,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "entries": {
+          "minItems": 2,
+          "maxItems": 400,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "formula": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "h_kj_mol": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "s_j_mol_k": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "phase": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "formula",
+              "h_kj_mol"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "margin_kj_mol",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "schema_version",
+    "target",
+    "baseline",
+    "known_routes",
+    "phase_data"
+  ],
+  "additionalProperties": false
+}
