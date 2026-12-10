@@ -1,0 +1,149 @@
+{
+  "schema_version": "1",
+  "task_id": "ox-0003",
+  "campaign": "oxide-recipes",
+  "handle": "notebaedev",
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "kind": "extract_recipe",
+  "target": {
+    "formula": "MgAl2O4",
+    "phase": "spinel"
+  },
+  "recipe": {
+    "precursors": [
+      {
+        "name": "magnesium oxide",
+        "formula": "MgO",
+        "amount": 4.03,
+        "unit": "g"
+      },
+      {
+        "name": "aluminium oxide",
+        "formula": "Al2O3",
+        "amount": 10.2,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      {
+        "op": "mill",
+        "temp_c": null,
+        "duration_h": 6,
+        "atmosphere": null,
+        "notes": "ball milled; medium (wet/dry) and milling media not stated"
+      },
+      {
+        "op": "dry",
+        "temp_c": 110,
+        "duration_h": 2,
+        "atmosphere": null,
+        "notes": "dried after milling"
+      },
+      {
+        "op": "press",
+        "temp_c": null,
+        "duration_h": null,
+        "atmosphere": null,
+        "notes": "pressed into pellets"
+      },
+      {
+        "op": "heat",
+        "temp_c": 1200,
+        "duration_h": 4,
+        "atmosphere": "air",
+        "notes": "firing of pellets; product only partly reacted (MgAl2O4 + substantial unreacted MgO and Al2O3 by XRD)"
+      },
+      {
+        "op": "heat",
+        "temp_c": 1500,
+        "duration_h": 4,
+        "atmosphere": "air",
+        "notes": "firing gave single-phase MgAl2O4 by XRD; source does not say whether this was a re-fire of the 1200 C pellets or a separate firing of fresh pellets"
+      }
+    ],
+    "equipment": [
+      "ball mill"
+    ]
+  },
+  "outcome": {
+    "observed_phases": [
+      "MgAl2O4 (single phase after 1500 C firing)"
+    ],
+    "impurities": [
+      "MgO (substantial, unreacted after 1200 C firing only)",
+      "Al2O3 (substantial, unreacted after 1200 C firing only)"
+    ],
+    "method": "XRD"
+  },
+  "reaction": {
+    "balanced": "MgO + Al2O3 -> MgAl2O4"
+  },
+  "citations": [
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "target",
+      "quote_span": "Magnesium aluminate spinel was attempted by firing a mixture"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.precursors[0]",
+      "quote_span": "magnesium oxide (MgO, 4.03 g)"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.precursors[1]",
+      "quote_span": "aluminium oxide (Al2O3, 10.20 g)"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.steps[0]",
+      "quote_span": "The powders were ball milled for 6 h"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.steps[1]",
+      "quote_span": "dried at 110 C for 2 h and pressed into pellets"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.steps[3]",
+      "quote_span": "Pellets fired at 1200 C for 4 h in air were only partly reacted"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "outcome.impurities",
+      "quote_span": "XRD showed MgAl2O4 with substantial unreacted MgO and Al2O3"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "recipe.steps[4]",
+      "quote_span": "Firing at 1500 C for 4 h in air gave single-phase MgAl2O4 by XRD"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-003.txt",
+      "field": "not_stated",
+      "quote_span": "The atmosphere flow rate was not stated"
+    }
+  ],
+  "not_stated": [
+    "atmosphere flow rate (source: not stated)",
+    "whether the 1500 C firing re-fired the 1200 C pellets or used fresh pellets",
+    "regrinding between firings",
+    "molar ratio (not stated explicitly)",
+    "milling medium and milling media",
+    "drying atmosphere",
+    "pressing pressure",
+    "pellet dimensions",
+    "heating rate",
+    "cooling rate",
+    "crucible or setter material",
+    "furnace type",
+    "precursor purity, phase (e.g. alpha-Al2O3) and supplier",
+    "XRD conditions"
+  ],
+  "dead_ends": [
+    "Firing at 1200 C for 4 h in air (as reported in the source) left the pellets only partly reacted, with substantial unreacted MgO and Al2O3."
+  ],
+  "free_text": "Source is labelled a synthetic sample document. The balanced reaction is inferred from the precursors and product named in the source. No molar ratio is stated; the masses correspond to about 0.1000 mol each of MgO (4.03 g) and Al2O3 (10.20 g), i.e. 1:1 as the reaction requires. The two firings are recorded as sequential steps 3 and 4 for structure only: the text is ambiguous on whether the 1500 C firing was applied to the partly reacted 1200 C pellets or to separate pellets, so step order should not be read as a claim that one pellet saw both firings. The 1200 C dead end is the source's reported result, not a new experiment."
+}
