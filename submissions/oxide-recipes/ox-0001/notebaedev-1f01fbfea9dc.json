@@ -1,0 +1,171 @@
+{
+  "schema_version": "1",
+  "task_id": "ox-0001",
+  "campaign": "oxide-recipes",
+  "handle": "notebaedev",
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "kind": "extract_recipe",
+  "target": {
+    "formula": "BaTiO3",
+    "phase": "tetragonal"
+  },
+  "recipe": {
+    "precursors": [
+      {
+        "name": "barium carbonate",
+        "formula": "BaCO3",
+        "amount": 19.73,
+        "unit": "g"
+      },
+      {
+        "name": "titanium dioxide",
+        "formula": "TiO2",
+        "amount": 7.99,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      {
+        "op": "mill",
+        "temp_c": null,
+        "duration_h": 12,
+        "atmosphere": null,
+        "notes": "ball milled in ethanol with zirconia media; precursors weighed in 1:1 molar ratio"
+      },
+      {
+        "op": "dry",
+        "temp_c": 80,
+        "duration_h": 6,
+        "atmosphere": null,
+        "notes": "dried mixture"
+      },
+      {
+        "op": "heat",
+        "temp_c": 1100,
+        "duration_h": 4,
+        "atmosphere": "air",
+        "notes": "calcination in alumina crucible"
+      },
+      {
+        "op": "cool",
+        "temp_c": null,
+        "duration_h": null,
+        "atmosphere": null,
+        "notes": "cooled to room temperature (no numeric value given)"
+      },
+      {
+        "op": "mill",
+        "temp_c": null,
+        "duration_h": null,
+        "atmosphere": null,
+        "notes": "calcined powder reground"
+      },
+      {
+        "op": "press",
+        "temp_c": null,
+        "duration_h": null,
+        "atmosphere": null,
+        "notes": "pressed into pellets"
+      },
+      {
+        "op": "heat",
+        "temp_c": 1300,
+        "duration_h": 2,
+        "atmosphere": "air",
+        "notes": "sintering of pellets"
+      }
+    ],
+    "equipment": [
+      "ball mill",
+      "zirconia milling media",
+      "alumina crucible"
+    ]
+  },
+  "outcome": {
+    "observed_phases": [
+      "tetragonal BaTiO3"
+    ],
+    "impurities": [
+      "Ba2TiO4 (minor, calcined powder only; not detected after sintering)"
+    ],
+    "method": "XRD"
+  },
+  "reaction": {
+    "balanced": "BaCO3 + TiO2 -> BaTiO3 + CO2"
+  },
+  "citations": [
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "target",
+      "quote_span": "Barium titanate powder was prepared by a conventional solid-state route"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.precursors[0]",
+      "quote_span": "Barium carbonate (BaCO3, 19.73 g)"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.precursors[1]",
+      "quote_span": "titanium dioxide (TiO2, 7.99 g) were weighed in a 1:1 molar ratio"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.steps[0]",
+      "quote_span": "ball milled in ethanol for 12 h using zirconia media"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.steps[1]",
+      "quote_span": "dried at 80 C for 6 h"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.steps[2]",
+      "quote_span": "calcined in an alumina crucible at 1100 C for 4 h in air"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.steps[3]",
+      "quote_span": "After cooling to room temperature the powder was reground"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "recipe.steps[5]",
+      "quote_span": "pressed into pellets, which were sintered at 1300 C for 2 h in air"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "outcome",
+      "quote_span": "X-ray diffraction of the calcined powder showed tetragonal BaTiO3 as the main phase with a minor Ba2TiO4 impurity"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "outcome.impurities",
+      "quote_span": "which was no longer detected after sintering"
+    },
+    {
+      "source_ref": "datasets/samples/v0/doc-001.txt",
+      "field": "not_stated",
+      "quote_span": "The heating rate was not recorded"
+    }
+  ],
+  "not_stated": [
+    "heating rate (source: not recorded)",
+    "cooling rate",
+    "milling speed",
+    "ball-to-powder ratio",
+    "ethanol volume",
+    "drying atmosphere",
+    "pressing pressure",
+    "pellet dimensions",
+    "precursor purity and supplier",
+    "XRD conditions",
+    "phase analysis method after sintering",
+    "sintered density",
+    "product yield"
+  ],
+  "dead_ends": [],
+  "free_text": "Source is labelled a synthetic sample document. The balanced reaction is inferred from the stated precursors and product (CO2 loss on calcination is not stated in the source). Stated masses are consistent with the stated 1:1 molar ratio (19.73 g BaCO3 ~ 0.1000 mol; 7.99 g TiO2 ~ 0.1000 mol). Equipment entry 'ball mill' is implied by 'ball milled'."
+}
